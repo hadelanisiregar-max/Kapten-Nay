@@ -15,26 +15,26 @@
     <link id="pwa-manifest" rel="manifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
     <style>
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
+            touch-action: manipulation;
         }
 
         html, body {
             font-family: 'Nunito', sans-serif;
-            background: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 45%, #FEF9C3 100%);
+            background: linear-gradient(180deg, #7DD3FC 0%, #E0F2FE 45%, #FEF9C3 100%);
             min-height: 100vh;
             margin: 0;
             padding: 0;
-            color: #1E293B;
+            color: #0F172A;
             overflow-x: hidden;
         }
 
-        /* Bingkai Mobile-First Portrait yang Rapi di HP & Tengah di Layar Lebar */
+        /* Bingkai Mobile-First Portrait (max-width: 480px di desktop, 100% di HP) */
         .portrait-shell {
             width: 100%;
             max-width: 480px;
@@ -43,134 +43,505 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            background: rgba(255, 255, 255, 0.35);
-            box-shadow: 0 0 30px rgba(2, 132, 199, 0.12);
+            background: rgba(255, 255, 255, 0.78);
+            box-shadow: 0 0 32px rgba(2, 132, 199, 0.2);
+            position: relative;
         }
 
-        h1, h2, h3, .font-display {
-            font-family: 'Fredoka', sans-serif;
+        /* Mode Layar Penuh Hybrid Portrait */
+        body.fullscreen-hybrid {
+            overflow: hidden;
+        }
+        body.fullscreen-hybrid .portrait-shell {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100dvh;
+            max-width: 100%;
+            z-index: 9999;
+            overflow-y: auto;
+            border-radius: 0;
+            background: linear-gradient(180deg, #BAE6FD 0%, #F0F9FF 45%, #FEF9C3 100%);
         }
 
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            margin: 0;
+        }
+
+        p { margin: 0; }
+
+        /* Animasi Halus */
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-5px); }
         }
-        .float-anim { animation: floatSlow 3.2s ease-in-out infinite; }
+        .float-anim { animation: floatSlow 3s ease-in-out infinite; }
 
-        @keyframes breatheRing {
-            0% { transform: scale(0.9); opacity: 0.92; }
-            50% { transform: scale(1.12); opacity: 0.58; }
-            100% { transform: scale(0.9); opacity: 0.92; }
+        @keyframes breatheBubble {
+            0% { transform: scale(0.84); opacity: 0.95; }
+            50% { transform: scale(1.16); opacity: 0.6; }
+            100% { transform: scale(0.84); opacity: 0.95; }
         }
-        .breathe-circle { animation: breatheRing 3s ease-in-out infinite; }
+        .breathe-circle { animation: breatheBubble 3s ease-in-out infinite; }
 
         @keyframes shakeGentle {
             0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            50% { transform: translateX(5px); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
             75% { transform: translateX(-3px); }
         }
-        .shake-anim { animation: shakeGentle 0.45s ease; }
+        .shake-anim { animation: shakeGentle 0.42s ease; }
 
-        /* Tombol Empuk Ramah Jari Anak */
+        /* Header Sticky */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 4px solid #FCD34D;
+            padding: 10px 12px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+        }
+
+        .header-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .header-bottom-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .app-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0C4A6E;
+            line-height: 1.15;
+        }
+
+        .app-subtitle {
+            font-size: 14px;
+            font-weight: 800;
+            color: #B45309;
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .hud-pill {
+            border-radius: 16px;
+            padding: 4px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hud-star {
+            background: #FFFBEB;
+            border: 2px solid #FBBF24;
+        }
+
+        .hud-heart {
+            background: #FFF1F2;
+            border: 2px solid #FDA4AF;
+            min-width: 112px;
+        }
+
+        .hud-label {
+            font-size: 11px;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .hud-val {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .calm-track {
+            width: 100%;
+            height: 9px;
+            background: #FECDD3;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 3px;
+        }
+
+        .calm-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FB7185 0%, #34D399 100%);
+            transition: width 0.45s ease;
+        }
+
+        /* Tombol Empuk Besar Ramah Jari Anak */
         .kid-btn {
             font-family: 'Fredoka', sans-serif;
             font-weight: 700;
+            border: none;
             border-radius: 20px;
-            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            line-height: 1.2;
         }
-        .kid-btn:active:not(:disabled) {
-            transform: translateY(3px);
-        }
-        .kid-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+        .kid-btn:active:not(:disabled) { transform: translateY(3px); }
+        .kid-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+        .btn-sm { padding: 8px 11px; font-size: 14px; border-radius: 16px; }
+        .btn-md { padding: 12px 16px; font-size: 18px; }
+        .btn-lg { padding: 15px 18px; font-size: 22px; width: 100%; }
+
+        .btn-green { background: linear-gradient(180deg, #4ADE80 0%, #16A34A 100%); color: #FFF; box-shadow: 0 4px 0 #15803D; }
+        .btn-yellow { background: linear-gradient(180deg, #FDE047 0%, #FACC15 100%); color: #422006; box-shadow: 0 4px 0 #CA8A04; }
+        .btn-blue { background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%); color: #FFF; box-shadow: 0 4px 0 #0369A1; }
+        .btn-pink { background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%); color: #FFF; box-shadow: 0 4px 0 #9F1239; }
+        .btn-purple { background: linear-gradient(180deg, #C084FC 0%, #9333EA 100%); color: #FFF; box-shadow: 0 4px 0 #6B21A8; }
+        .btn-orange { background: linear-gradient(180deg, #FB923C 0%, #EA580C 100%); color: #FFF; box-shadow: 0 4px 0 #C2410C; }
+        .btn-muted { background: #E2E8F0; color: #334155; box-shadow: 0 4px 0 #94A3B8; }
+
+        /* Area Utama */
+        .main-area {
+            flex: 1;
+            width: 100%;
+            padding: 14px 12px;
         }
 
-        .btn-green {
-            background: linear-gradient(180deg, #4ADE80 0%, #22C55E 100%);
-            color: white;
-            box-shadow: 0 4px 0 #15803D, 0 6px 12px rgba(34, 197, 94, 0.25);
-        }
-        .btn-green:active:not(:disabled) { box-shadow: 0 2px 0 #15803D; }
+        .hidden { display: none !important; }
 
-        .btn-yellow {
-            background: linear-gradient(180deg, #FDE047 0%, #FACC15 100%);
-            color: #422006;
-            box-shadow: 0 4px 0 #CA8A04, 0 6px 12px rgba(250, 204, 21, 0.25);
-        }
-        .btn-yellow:active:not(:disabled) { box-shadow: 0 2px 0 #CA8A04; }
-
-        .btn-blue {
-            background: linear-gradient(180deg, #38BDF8 0%, #0EA5E9 100%);
-            color: white;
-            box-shadow: 0 4px 0 #0369A1, 0 6px 12px rgba(14, 165, 233, 0.25);
-        }
-        .btn-blue:active:not(:disabled) { box-shadow: 0 2px 0 #0369A1; }
-
-        .btn-pink {
-            background: linear-gradient(180deg, #FB7185 0%, #F43F5E 100%);
-            color: white;
-            box-shadow: 0 4px 0 #BE123C, 0 6px 12px rgba(244, 63, 94, 0.25);
-        }
-        .btn-pink:active:not(:disabled) { box-shadow: 0 2px 0 #BE123C; }
-
-        .btn-purple {
-            background: linear-gradient(180deg, #C084FC 0%, #9333EA 100%);
-            color: white;
-            box-shadow: 0 4px 0 #6B21A8, 0 6px 12px rgba(147, 51, 234, 0.25);
-        }
-        .btn-purple:active:not(:disabled) { box-shadow: 0 2px 0 #6B21A8; }
-
-        /* Kartu Pilihan Besar */
-        .choice-card {
-            border: 3px solid #CBD5E1;
+        .white-card {
             background: #FFFFFF;
-            border-radius: 20px;
-            transition: all 0.15s ease;
-            cursor: pointer;
-            box-shadow: 0 4px 0 #CBD5E1;
-        }
-        .choice-card:active {
-            transform: translateY(2px);
-        }
-        .choice-card.selected {
-            border-color: #0284C7;
-            background: #E0F2FE;
-            box-shadow: 0 4px 0 #0284C7;
-            transform: translateY(-2px);
+            border-radius: 26px;
+            border: 4px solid #BAE6FD;
+            padding: 16px;
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.1);
         }
 
-        /* Keypad Angka Besar (0 - 9, Hapus) */
-        .digit-key {
-            font-family: 'Fredoka', sans-serif;
+        .amber-card {
+            background: #FFFFFF;
+            border-radius: 26px;
+            border: 4px solid #FCD34D;
+            padding: 16px;
+            box-shadow: 0 6px 16px rgba(217, 119, 6, 0.12);
+        }
+
+        /* Teks Ramah Anak Usia 6 Tahun (Minimal 20px-24px untuk instruksi, 26px-32px judul) */
+        .title-hero {
+            font-size: 27px;
             font-weight: 700;
-            font-size: 1.5rem;
-            border-radius: 18px;
-            border: 3px solid #BAE6FD;
+            color: #0C4A6E;
+            line-height: 1.2;
+        }
+
+        .title-pos {
+            font-size: 26px;
+            font-weight: 700;
+            color: #0F172A;
+            line-height: 1.2;
+        }
+
+        .text-cue {
+            font-size: 21px;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.35;
+        }
+
+        .text-big-num {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        /* Kartu Tim 3 Tokoh */
+        .trio-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 2px dashed #E0F2FE;
+        }
+
+        .trio-box {
+            background: #F8FAFC;
+            border: 2px solid #E2E8F0;
+            border-radius: 20px;
+            padding: 8px 4px;
+            text-align: center;
+        }
+
+        .trio-icon {
+            font-size: 34px;
+            line-height: 1.15;
+            display: block;
+        }
+
+        .trio-name {
+            font-size: 14px;
+            font-weight: 900;
+            color: #0F172A;
+            margin-top: 3px;
+            display: block;
+        }
+
+        .trio-role {
+            font-size: 12px;
+            font-weight: 800;
+            color: #475569;
+            display: block;
+        }
+
+        /* Peta 10 Pos */
+        .map-wrapper {
+            background: linear-gradient(180deg, #38BDF8 0%, #2DD4BF 55%, #4ADE80 100%);
+            border-radius: 26px;
+            border: 4px solid #FFFFFF;
+            padding: 14px;
+            margin-top: 14px;
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.22);
+        }
+
+        .map-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .map-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .pos-node {
+            border-radius: 22px;
+            padding: 12px;
+            text-align: left;
+            border: 3px solid;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 122px;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+        .pos-node:active:not(:disabled) { transform: scale(0.97); }
+        .pos-node:disabled { cursor: not-allowed; opacity: 0.85; }
+
+        .pos-done { background: #ECFDF5; border-color: #34D399; color: #064E3B; }
+        .pos-open { background: #FFFBEB; border-color: #FBBF24; color: #451A03; box-shadow: 0 4px 0 #F59E0B; }
+        .pos-lock { background: #E2E8F0; border-color: #CBD5E1; color: #64748B; }
+
+        /* Kartu Angka Memori */
+        .mem-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .mem-card {
+            border-radius: 22px;
+            border: 3px solid;
+            padding: 12px 8px;
+            text-align: center;
+        }
+        .mem-sky { background: #E0F2FE; border-color: #38BDF8; color: #0C4A6E; }
+        .mem-amber { background: #FEF3C7; border-color: #FBBF24; color: #78350F; }
+        .mem-green { background: #D1FAE5; border-color: #34D399; color: #065F46; }
+        .mem-pink { background: #FFE4E6; border-color: #FB7185; color: #881337; }
+
+        .mem-label {
+            font-size: 18px;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+
+        /* Keypad Angka Besar (0-9, Hapus, Cek) */
+        .answer-screen {
+            background: #F0F9FF;
+            border: 4px solid #38BDF8;
+            border-radius: 22px;
+            padding: 10px 14px;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            max-width: 340px;
+            margin: 0 auto;
+        }
+
+        .digit-btn {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            border-radius: 20px;
+            border: 3px solid #7DD3FC;
             background: #FFFFFF;
             color: #0369A1;
-            box-shadow: 0 4px 0 #7DD3FC;
+            box-shadow: 0 4px 0 #38BDF8;
             padding: 12px 6px;
             cursor: pointer;
-            transition: all 0.1s ease;
+            transition: transform 0.08s ease;
         }
-        .digit-key:active {
+        .digit-btn:active {
             transform: translateY(3px);
-            box-shadow: 0 1px 0 #7DD3FC;
+            box-shadow: 0 1px 0 #38BDF8;
             background: #E0F2FE;
         }
-
-        .map-node {
-            transition: transform 0.2s ease;
+        .digit-clear {
+            background: #FFF1F2;
+            border-color: #FDA4AF;
+            color: #BE123C;
+            box-shadow: 0 4px 0 #FB7185;
+            font-size: 20px;
         }
-        .map-node.unlocked:active {
-            transform: scale(0.97);
+        .digit-check {
+            background: #DCFCE7;
+            border-color: #4ADE80;
+            color: #15803D;
+            box-shadow: 0 4px 0 #22C55E;
+            font-size: 20px;
+        }
+
+        /* Pilihan Kalimat Tenang & Refleksi */
+        .choice-option {
+            width: 100%;
+            text-align: left;
+            padding: 14px 16px;
+            border-radius: 22px;
+            border: 3px solid #C084FC;
+            background: #FAF5FF;
+            color: #1E1B4B;
+            font-family: 'Nunito', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.3;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #A855F7;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .choice-option:active { transform: translateY(3px); box-shadow: 0 1px 0 #A855F7; }
+
+        .sticker-option {
+            width: 100%;
+            text-align: left;
+            padding: 14px 16px;
+            border-radius: 22px;
+            border: 3px solid #FBBF24;
+            background: #FFFBEB;
+            color: #451A03;
+            font-family: 'Nunito', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.3;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #F59E0B;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .sticker-option:active { transform: translateY(3px); box-shadow: 0 1px 0 #F59E0B; }
+
+        /* Banner Pesan Mengambang */
+        .toast-box {
+            position: fixed;
+            top: 96px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10001;
+            max-width: 440px;
+            width: 92%;
+            background: #FEF3C7;
+            border: 4px solid #F59E0B;
+            color: #451A03;
+            padding: 14px 16px;
+            border-radius: 22px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            font-size: 20px;
+            font-weight: 900;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        /* Modal Overlay */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 10002;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: #FFFFFF;
+            border-radius: 28px;
+            border: 4px solid #38BDF8;
+            max-width: 440px;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Footer */
+        .app-footer {
+            background: rgba(255, 255, 255, 0.95);
+            border-top: 2px solid #E2E8F0;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #475569;
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            text-decoration: underline;
+            font-family: 'Nunito', sans-serif;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            padding: 4px;
         }
 
         #confetti-canvas {
@@ -179,13 +550,13 @@
             width: 100%;
             height: 100%;
             pointer-events: none;
-            z-index: 60;
+            z-index: 10000;
         }
 
         @media print {
             .no-print { display: none !important; }
-            body { background: white !important; }
-            .portrait-shell { max-width: 100%; box-shadow: none; }
+            body { background: #FFF !important; }
+            .portrait-shell { max-width: 100%; box-shadow: none; position: static !important; }
         }
     </style>
 </head>
@@ -195,64 +566,52 @@
     <!-- Canvas Konfeti Kemenangan -->
     <canvas id="confetti-canvas"></canvas>
 
-    <!-- ==================== HEADER STATUS & KONTROL MUSIK / PORTRAIT ==================== -->
-    <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-4 border-amber-300 shadow-sm px-3 py-2.5">
-        <!-- Baris 1: Judul & Tombol Musik + Layar Penuh Portrait + Pasang HP -->
-        <div class="flex items-center justify-between gap-1.5 mb-2">
-            <button onclick="showMapScreen()" class="kid-btn btn-yellow px-3 py-1.5 text-xs sm:text-sm shrink-0">
-                <span>🗺️</span>
-                <span>Peta</span>
+    <!-- ==================== HEADER STATUS & KONTROL ATAS ==================== -->
+    <header class="app-header no-print">
+        <div class="header-top-row">
+            <button type="button" onclick="showMapScreen()" class="kid-btn btn-yellow btn-sm">
+                🗺️ Peta
             </button>
 
-            <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                <!-- Tombol Musik Anak Nyala / Mati -->
-                <button id="btn-music" onclick="toggleMusic()" class="kid-btn btn-purple px-2.5 py-1.5 text-xs shrink-0" aria-label="Pengaturan Musik">
+            <div class="header-controls">
+                <button type="button" id="btn-music" onclick="toggleMusic()" class="kid-btn btn-purple btn-sm">
                     🎵 Musik: Nyala
                 </button>
-
-                <!-- Tombol Layar Penuh Portrait -->
-                <button id="btn-fullscreen" onclick="toggleFullScreenPortrait()" class="kid-btn btn-green px-2.5 py-1.5 text-xs shrink-0" title="Layar Penuh Tegak">
+                <button type="button" id="btn-fullscreen" onclick="toggleFullscreenHybrid()" class="kid-btn btn-green btn-sm">
                     ⛶ Layar Penuh
                 </button>
-
-                <!-- Tombol Panduan Pasang di HP -->
-                <button id="btn-install-guide" onclick="openInstallModal()" class="kid-btn btn-blue px-2.5 py-1.5 text-xs shrink-0" title="Pasang di Layar HP">
-                    📲 Pasang
+                <button type="button" onclick="openInstallModal()" class="kid-btn btn-blue btn-sm" title="Pasang di HP">
+                    📲
                 </button>
             </div>
         </div>
 
-        <!-- Baris 2: Nama Game & Dua Indikator IQ + EQ -->
-        <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0">
-                <h1 class="text-base sm:text-lg font-extrabold text-sky-950 truncate leading-tight">
-                    ⛵ Misi Kapten Nay
-                </h1>
-                <p id="header-subtitle" class="text-[11px] font-bold text-amber-700 truncate">
-                    Petualangan 10 Pos Pulau
-                </p>
+        <div class="header-bottom-row">
+            <div>
+                <h1 class="app-title">⛵ Misi Kapten Nay</h1>
+                <p id="header-subtitle" class="app-subtitle">10 Pos Pulau Ceria</p>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="hud-group">
                 <!-- Bintang Pintar (IQ) -->
-                <div class="bg-amber-50 border-2 border-amber-300 rounded-xl px-2 py-1 flex items-center gap-1">
-                    <span class="text-base">⭐</span>
+                <div class="hud-pill hud-star">
+                    <span style="font-size: 22px;">⭐</span>
                     <div>
-                        <div class="text-[9px] font-extrabold text-amber-800 leading-none">Bintang Pintar</div>
-                        <div id="star-score-display" class="font-display font-bold text-sm text-amber-950 leading-tight">0</div>
+                        <div class="hud-label" style="color: #92400E;">Bintang</div>
+                        <div id="star-score-display" class="hud-val" style="color: #451A03;">0</div>
                     </div>
                 </div>
 
                 <!-- Hati Tenang (EQ) -->
-                <div class="bg-rose-50 border-2 border-rose-300 rounded-xl px-2 py-1 flex items-center gap-1.5 min-w-[102px]">
-                    <span class="text-base">💖</span>
-                    <div class="w-full">
-                        <div class="flex justify-between items-center text-[9px] font-extrabold text-rose-700 leading-none">
-                            <span>Hati Tenang</span>
+                <div class="hud-pill hud-heart">
+                    <span style="font-size: 22px;">💖</span>
+                    <div style="width: 100%;">
+                        <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 900; color: #BE123C;">
+                            <span>Tenang</span>
                             <span id="calm-percent-display">90%</span>
                         </div>
-                        <div class="w-full h-2 bg-rose-200 rounded-full overflow-hidden mt-1">
-                            <div id="calm-bar-fill" class="h-full bg-gradient-to-r from-rose-400 to-emerald-400 transition-all duration-500" style="width: 90%;"></div>
+                        <div class="calm-track">
+                            <div id="calm-bar-fill" class="calm-fill" style="width: 90%;"></div>
                         </div>
                     </div>
                 </div>
@@ -261,160 +620,157 @@
     </header>
 
     <!-- ==================== PESAN RAMAH MENGAMBANG ==================== -->
-    <div id="toast-banner" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden max-w-[440px] w-[92%] bg-amber-100 border-4 border-amber-400 text-amber-950 px-4 py-3 rounded-2xl shadow-xl font-extrabold text-center text-sm sm:text-base">
-    </div>
+    <div id="toast-banner" class="toast-box hidden"></div>
 
-    <!-- ==================== AREA UTAMA (PORTRAIT) ==================== -->
-    <main class="flex-1 w-full px-3 py-4">
+    <!-- ==================== AREA UTAMA ==================== -->
+    <main class="main-area">
 
         <!-- LAYAR 1: PETA 10 POS PULAU -->
-        <section id="screen-map" class="space-y-4">
-            <!-- Sambutan Tim Petualang -->
-            <div class="bg-white/95 rounded-3xl border-4 border-sky-200 shadow-md p-4 text-center">
-                <span class="inline-block bg-amber-100 text-amber-800 font-extrabold text-xs px-3 py-0.5 rounded-full mb-1">
-                    PETUALANGAN PULAU CERIA
-                </span>
-                <h2 class="text-xl sm:text-2xl font-extrabold text-sky-950">
-                    Halo, Kapten Nay! Ayo Berpetualang!
-                </h2>
-                <p class="text-slate-700 font-bold text-sm mt-1 leading-relaxed">
-                    Ingat petunjuknya, berhitung pelan-pelan (1–20), dan bantu <strong>Sora</strong> serta <strong>Kira</strong> tetap tenang saat rencana berubah!
+        <section id="screen-map">
+            <div class="white-card" style="text-align: center;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px;">
+                    <h2 class="title-hero">Halo, Kapten Nay!</h2>
+                    <button type="button" onclick="speakText('Halo Kapten Nay! Ayo berpetualang bersama Adik Nazara dan Kucing Kitty!')" class="kid-btn btn-yellow btn-sm">
+                        🔊 Dengar
+                    </button>
+                </div>
+                <p class="text-cue" style="color: #334155;">
+                    Ayo berpetualang dengan sabar dan ceria!
                 </p>
 
-                <!-- 3 Karakter Petualang -->
-                <div class="flex items-center justify-center gap-4 mt-3 pt-2 border-t border-sky-100">
-                    <div class="text-center">
-                        <div id="avatar-nay-intro" class="w-16 h-16 mx-auto float-anim"></div>
-                        <span class="text-[11px] font-extrabold text-sky-900 bg-sky-100 px-2 py-0.5 rounded-full">Kapten Nay</span>
+                <!-- 3 Tokoh Utama -->
+                <div class="trio-row">
+                    <div class="trio-box float-anim">
+                        <span class="trio-icon">👧🧭</span>
+                        <span class="trio-name">Kapten Nay</span>
+                        <span class="trio-role">Pemimpin</span>
                     </div>
-                    <div class="text-center">
-                        <div id="avatar-sora-intro" class="w-16 h-16 mx-auto"></div>
-                        <span class="text-[11px] font-extrabold text-purple-900 bg-purple-100 px-2 py-0.5 rounded-full">Sora (Peta)</span>
+                    <div class="trio-box">
+                        <span class="trio-icon">👧🎀</span>
+                        <span class="trio-name">Adik Nazara</span>
+                        <span class="trio-role">Adik Ceria</span>
                     </div>
-                    <div class="text-center">
-                        <div id="avatar-kira-intro" class="w-16 h-16 mx-auto"></div>
-                        <span class="text-[11px] font-extrabold text-orange-900 bg-orange-100 px-2 py-0.5 rounded-full">Kira (Mesin)</span>
+                    <div class="trio-box">
+                        <span class="trio-icon">🐱🐾</span>
+                        <span class="trio-name">Kucing Kitty</span>
+                        <span class="trio-role">Kucing Lincah</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Peta 10 Pos (2 Kolom Rapi untuk Portrait HP) -->
-            <div class="bg-gradient-to-b from-sky-400 via-teal-300 to-emerald-300 rounded-3xl border-4 border-white shadow-lg p-4">
-                <div class="flex items-center justify-between gap-2 mb-3">
-                    <h3 class="text-lg font-extrabold text-white drop-shadow">
+            <!-- Peta 10 Pos -->
+            <div class="map-wrapper">
+                <div class="map-header">
+                    <h3 style="font-size: 22px; color: #FFF; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">
                         🏝️ Pilih Pos (1 – 10)
                     </h3>
-                    <div class="flex items-center gap-1.5">
-                        <span class="bg-white/95 text-teal-900 font-extrabold text-xs px-3 py-1 rounded-xl shadow-sm">
-                            Selesai: <span id="completed-count">0</span>/10
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span style="background: #FFF; color: #0F766E; font-weight: 900; font-size: 14px; padding: 6px 10px; border-radius: 14px;">
+                            <span id="completed-count">0</span>/10
                         </span>
-                        <button id="btn-certificate-shortcut" onclick="showCertificateScreen()" class="hidden kid-btn btn-yellow px-3 py-1 text-xs">
+                        <button type="button" id="btn-cert-shortcut" onclick="showCertificateScreen()" class="kid-btn btn-yellow btn-sm hidden">
                             🏆 Sertifikat
                         </button>
                     </div>
                 </div>
 
-                <div id="island-nodes-grid" class="grid grid-cols-2 gap-3">
-                    <!-- Diisi oleh JavaScript -->
-                </div>
+                <div id="island-nodes-grid" class="map-grid"></div>
             </div>
         </section>
 
-        <!-- LAYAR 2: ARENA BERMAIN 3 TAHAP -->
-        <section id="screen-game" class="hidden space-y-3">
-            <!-- Header Pos & 3 Langkah -->
-            <div class="bg-white rounded-3xl border-4 border-sky-200 p-3.5 shadow-md">
-                <div class="flex items-center justify-between gap-2 mb-2.5">
+        <!-- LAYAR 2: ARENA BERMAIN 3 FASE -->
+        <section id="screen-game" class="hidden">
+            <!-- Header Pos & Tombol Dengar -->
+            <div class="white-card" style="margin-bottom: 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
                     <div>
-                        <span id="level-badge" class="bg-sky-100 text-sky-800 font-extrabold text-[11px] px-2.5 py-0.5 rounded-full">POS 1</span>
-                        <h2 id="level-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Dermaga Awal</h2>
+                        <span id="level-badge" style="background: #E0F2FE; color: #0369A1; font-size: 13px; font-weight: 900; padding: 4px 10px; border-radius: 999px;">
+                            POS 1 / 10
+                        </span>
+                        <h2 id="level-title" class="title-pos" style="margin-top: 4px;">⛵ Dermaga Awal</h2>
                     </div>
-                    <!-- 3 Langkah Singkat -->
-                    <div class="flex items-center gap-1 text-[11px] font-extrabold">
-                        <span id="step-pill-1" class="px-2 py-1 rounded-xl bg-sky-600 text-white">1. Ingat 🧠</span>
-                        <span id="step-pill-2" class="px-2 py-1 rounded-xl bg-slate-100 text-slate-500">2. Hitung 🔢</span>
-                        <span id="step-pill-3" class="px-2 py-1 rounded-xl bg-slate-100 text-slate-500">3. Tenang 💖</span>
-                    </div>
+
+                    <button type="button" onclick="speakCurrentCue()" class="kid-btn btn-yellow btn-md" style="flex-shrink: 0;">
+                        🔊 Dengar
+                    </button>
                 </div>
 
-                <!-- Kotak Obrolan Tim -->
-                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 flex flex-col items-center text-center gap-2">
-                    <div class="flex items-center justify-center gap-3">
-                        <div class="text-center">
-                            <div id="stage-avatar-nay" class="w-12 h-12 mx-auto"></div>
-                            <div class="text-[10px] font-extrabold text-sky-900">Kapten Nay</div>
-                        </div>
-                        <div class="text-center">
-                            <div id="stage-avatar-sora" class="w-12 h-12 mx-auto"></div>
-                            <div class="text-[10px] font-extrabold text-purple-900">Sora</div>
-                        </div>
-                        <div class="text-center">
-                            <div id="stage-avatar-kira" class="w-12 h-12 mx-auto"></div>
-                            <div class="text-[10px] font-extrabold text-orange-900">Kira</div>
-                        </div>
-                    </div>
+                <!-- 3 Indikator Tahap -->
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; text-align: center; font-size: 14px; font-weight: 900;">
+                    <div id="step-pill-1" style="padding: 6px; border-radius: 12px; background: #0284C7; color: #FFF;">1. Ingat 🧠</div>
+                    <div id="step-pill-2" style="padding: 6px; border-radius: 12px; background: #F1F5F9; color: #64748B;">2. Hitung 🔢</div>
+                    <div id="step-pill-3" style="padding: 6px; border-radius: 12px; background: #F1F5F9; color: #64748B;">3. Tenang 💖</div>
+                </div>
+
+                <!-- Kotak Ucapan Tokoh Besar & Singkat -->
+                <div style="background: #FFFBEB; border: 3px solid #FCD34D; border-radius: 20px; padding: 12px; display: flex; align-items: center; gap: 12px;">
+                    <div id="speaker-avatar" style="font-size: 42px; line-height: 1; flex-shrink: 0;">👧🧭</div>
                     <div>
-                        <div id="speaker-name" class="text-xs font-extrabold text-amber-800">
-                            Kapten Nay
-                        </div>
-                        <p id="story-dialogue" class="text-slate-800 font-bold text-sm sm:text-base leading-snug mt-0.5">
-                            Ayo kita lihat petunjuknya dulu!
-                        </p>
+                        <div id="speaker-name" style="font-size: 15px; font-weight: 900; color: #B45309;">Kapten Nay</div>
+                        <p id="story-dialogue" class="text-cue" style="margin-top: 2px;">Ingat angka kartu ini ya!</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Wadah Tahap 1, Tahap 2, Tahap 3, dan Refleksi -->
-            <div id="phase-container" class="bg-white rounded-3xl border-4 border-amber-300 shadow-lg p-4 min-h-[320px]">
-                <!-- Diisi dinamis -->
-            </div>
+            <!-- Wadah Fase Aktif -->
+            <div id="phase-container" class="amber-card"></div>
         </section>
 
-        <!-- LAYAR 3: SERTIFIKAT KELULUSAN KAPTEN NAY -->
-        <section id="screen-certificate" class="hidden space-y-4">
-            <div class="bg-gradient-to-br from-amber-50 via-white to-sky-50 rounded-3xl border-8 border-double border-amber-400 shadow-xl p-5 text-center relative overflow-hidden">
-                <div class="text-5xl mb-1">🏆👑🏝️</div>
-                <span class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full mb-2">
+        <!-- LAYAR 3: SERTIFIKAT KELULUSAN KAPTEN NAY, ADIK NAZARA & KUCING KITTY -->
+        <section id="screen-certificate" class="hidden">
+            <div class="amber-card" style="border: 8px double #F59E0B; background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 50%, #F0F9FF 100%); text-align: center;">
+                <div style="font-size: 52px; margin-bottom: 4px;">🏆👑🏝️</div>
+                <span style="display: inline-block; background: #D1FAE5; color: #065F46; font-size: 15px; font-weight: 900; padding: 6px 14px; border-radius: 999px; margin-bottom: 8px;">
                     SEMUA 10 POS SELESAI!
                 </span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-amber-800 mb-2">
-                    Sertifikat Kapten Nay Hebat
+                <h2 class="title-hero" style="color: #92400E; margin-bottom: 8px;">
+                    Sertifikat Hebat
                 </h2>
-                <p class="text-slate-700 font-bold text-sm sm:text-base leading-relaxed">
-                    Selamat untuk <strong class="text-sky-900">Kapten Nay</strong>! Kamu pintar mengingat, hebat berhitung, dan selalu sabar menolong Sora dan Kira di semua 10 pos pulau!
+                <p class="text-cue" style="margin-bottom: 12px;">
+                    Selamat untuk <strong>Kapten Nay</strong>, <strong>Adik Nazara</strong>, dan <strong>Kucing Kitty</strong>!
                 </p>
 
-                <div class="flex justify-center items-center gap-4 my-4">
-                    <div id="cert-avatar-nay" class="w-16 h-16"></div>
-                    <div id="cert-avatar-sora" class="w-16 h-16"></div>
-                    <div id="cert-avatar-kira" class="w-16 h-16"></div>
+                <!-- 3 Tokoh Merayakan -->
+                <div class="trio-row" style="margin-bottom: 14px;">
+                    <div class="trio-box float-anim">
+                        <span class="trio-icon">👧🧭</span>
+                        <span class="trio-name">Kapten Nay</span>
+                    </div>
+                    <div class="trio-box float-anim" style="animation-delay: 0.2s;">
+                        <span class="trio-icon">👧🎀</span>
+                        <span class="trio-name">Adik Nazara</span>
+                    </div>
+                    <div class="trio-box float-anim" style="animation-delay: 0.4s;">
+                        <span class="trio-icon">🐱🐾</span>
+                        <span class="trio-name">Kucing Kitty</span>
+                    </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3 mb-4">
-                    <div class="bg-amber-100 border-2 border-amber-300 rounded-2xl p-3">
-                        <div class="text-xs font-extrabold text-amber-800">⭐ Bintang Pintar</div>
-                        <div id="cert-star-score" class="text-2xl font-display font-extrabold text-amber-950 mt-0.5">0 Bintang</div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px;">
+                    <div style="background: #FEF3C7; border: 3px solid #FBBF24; border-radius: 20px; padding: 12px;">
+                        <div style="font-size: 15px; font-weight: 900; color: #92400E;">⭐ Bintang Pintar</div>
+                        <div id="cert-star-score" class="text-big-num" style="color: #451A03; margin-top: 4px;">0</div>
                     </div>
-                    <div class="bg-rose-100 border-2 border-rose-300 rounded-2xl p-3">
-                        <div class="text-xs font-extrabold text-rose-800">💖 Hati Tenang</div>
-                        <div id="cert-calm-score" class="text-2xl font-display font-extrabold text-rose-950 mt-0.5">100%</div>
+                    <div style="background: #FFE4E6; border: 3px solid #FB7185; border-radius: 20px; padding: 12px;">
+                        <div style="font-size: 15px; font-weight: 900; color: #9F1239;">💖 Hati Tenang</div>
+                        <div id="cert-calm-score" class="text-big-num" style="color: #881337; margin-top: 4px;">100%</div>
                     </div>
                 </div>
 
-                <div class="bg-white/90 border-2 border-amber-200 rounded-2xl p-3 text-left mb-4">
-                    <h3 class="text-base font-extrabold text-amber-900 mb-2">
-                        📖 Cerita Baik Kapten Nay
+                <!-- Rekap Stiker Sikap Baik -->
+                <div style="background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 20px; padding: 12px; text-align: left; margin-bottom: 14px;">
+                    <h3 style="font-size: 18px; font-weight: 900; color: #0C4A6E; margin-bottom: 8px;">
+                        📖 Stiker Sikap Baik Tim
                     </h3>
-                    <div id="journal-recap-list" class="space-y-2 max-h-52 overflow-y-auto pr-1 text-xs sm:text-sm">
-                    </div>
+                    <div id="journal-recap-list" style="max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
                 </div>
 
-                <div class="no-print flex flex-col gap-2.5">
-                    <button onclick="window.print()" class="kid-btn btn-yellow w-full py-3 text-base">
+                <div class="no-print" style="display: flex; flex-direction: column; gap: 10px;">
+                    <button type="button" onclick="window.print()" class="kid-btn btn-yellow btn-lg">
                         🖨️ Cetak Sertifikat
                     </button>
-                    <button onclick="showMapScreen()" class="kid-btn btn-blue w-full py-3 text-base">
-                        🗺️ Kembali ke Peta Pulau
+                    <button type="button" onclick="showMapScreen()" class="kid-btn btn-blue btn-lg">
+                        🗺️ Kembali ke Peta
                     </button>
                 </div>
             </div>
@@ -423,98 +779,83 @@
     </main>
 
     <!-- ==================== FOOTER & MODE ORANG TUA ==================== -->
-    <footer class="no-print bg-white/90 border-t border-slate-200 py-3 px-3 text-center text-[11px] text-slate-500">
-        <div class="flex items-center justify-between gap-2">
-            <span>Misi Kapten Nay • IQ &amp; EQ Anak</span>
-            <div class="flex items-center gap-3">
-                <button onclick="openParentModal()" class="underline font-bold text-slate-600 hover:text-sky-700">
-                    🔒 Mode Orang Tua
-                </button>
-                <button onclick="confirmResetProgress()" class="underline font-bold text-rose-600 hover:text-rose-800">
-                    🔄 Ulang Awal
-                </button>
-            </div>
+    <footer class="app-footer no-print">
+        <span>Kapten Nay • Usia 5–6 Th</span>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <button type="button" onclick="openParentModal()" class="link-btn" style="color: #0369A1;">
+                🔒 Mode Orang Tua
+            </button>
+            <button type="button" onclick="openResetModal()" class="link-btn" style="color: #BE123C;">
+                🔄 Ulang Awal
+            </button>
         </div>
     </footer>
 </div>
 
 <!-- ==================== MODAL MODE ORANG TUA ==================== -->
-<div id="parent-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl border-4 border-sky-400 max-w-[440px] w-full p-5 shadow-2xl">
-        <div class="flex items-center justify-between mb-2">
-            <h3 class="text-lg font-extrabold text-sky-950">🔒 Mode Orang Tua</h3>
-            <button onclick="closeParentModal()" class="text-slate-400 hover:text-slate-700 font-extrabold text-xl px-2">✕</button>
+<div id="parent-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+            <h3 style="font-size: 22px; color: #0C4A6E;">🔒 Mode Orang Tua</h3>
+            <button type="button" onclick="closeParentModal()" class="link-btn" style="font-size: 24px; text-decoration: none; color: #64748B;">✕</button>
         </div>
-        <p class="text-xs sm:text-sm text-slate-600 font-bold mb-3">
-            Pilih langsung Pos 1 sampai Pos 10 untuk mencoba atau mengulang pos favorit Kapten Nay:
+        <p style="font-size: 16px; font-weight: 800; color: #475569; margin-bottom: 12px;">
+            Pilih Pos 1 sampai Pos 10 untuk langsung mencoba atau mengulang:
         </p>
-        <div class="grid grid-cols-5 gap-2 mb-4" id="parent-level-buttons"></div>
-        <div class="flex flex-wrap justify-between gap-2 pt-3 border-t border-slate-200">
-            <button onclick="unlockAllLevelsForParent()" class="kid-btn btn-yellow px-3 py-2 text-xs">
-                🔓 Buka Semua Pos (1–10)
+        <div id="parent-level-buttons" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px;"></div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 2px solid #E2E8F0;">
+            <button type="button" onclick="unlockAllLevelsParent()" class="kid-btn btn-yellow btn-sm">
+                🔓 Buka Semua (1–10)
             </button>
-            <button onclick="showCertificateScreen(); closeParentModal();" class="kid-btn btn-green px-3 py-2 text-xs">
-                🏆 Lihat Sertifikat
+            <button type="button" onclick="showCertificateScreen(); closeParentModal();" class="kid-btn btn-green btn-sm">
+                🏆 Sertifikat
             </button>
         </div>
     </div>
 </div>
 
 <!-- ==================== MODAL KONFIRMASI RESET ==================== -->
-<div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl border-4 border-rose-400 max-w-[400px] w-full p-5 text-center shadow-2xl">
-        <div class="text-4xl mb-2">🔄</div>
-        <h3 class="text-lg font-extrabold text-slate-900 mb-1">Ulangi Permainan dari Pos 1?</h3>
-        <p class="text-xs sm:text-sm text-slate-600 font-bold mb-4">
-            Semua bintang yang terkumpul akan dimulai lagi dari nol.
+<div id="reset-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="border-color: #FB7185; text-align: center;">
+        <div style="font-size: 46px; margin-bottom: 6px;">🔄</div>
+        <h3 style="font-size: 22px; color: #0F172A; margin-bottom: 6px;">Ulang dari Pos 1?</h3>
+        <p style="font-size: 17px; font-weight: 800; color: #475569; margin-bottom: 16px;">
+            Semua bintang akan kembali ke nol.
         </p>
-        <div class="flex justify-center gap-3">
-            <button onclick="closeResetModal()" class="kid-btn btn-blue px-5 py-2.5 text-sm">Batal</button>
-            <button onclick="executeResetProgress()" class="kid-btn btn-pink px-5 py-2.5 text-sm">Ya, Ulangi</button>
+        <div style="display: flex; justify-content: center; gap: 10px;">
+            <button type="button" onclick="closeResetModal()" class="kid-btn btn-blue btn-md">Batal</button>
+            <button type="button" onclick="executeResetProgress()" class="kid-btn btn-pink btn-md">Ya, Ulang</button>
         </div>
     </div>
 </div>
 
-<!-- ==================== MODAL PANDUAN PASANG DI LAYAR HP (PORTRAIT PWA) ==================== -->
-<div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl border-4 border-sky-400 max-w-[440px] w-full p-5 shadow-2xl space-y-3">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <img id="install-preview-icon" alt="Ikon Kapten Nay" class="w-12 h-12 rounded-2xl border-2 border-sky-300 shadow-sm">
+<!-- ==================== MODAL PANDUAN PASANG DI LAYAR HP ==================== -->
+<div id="install-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <img id="install-preview-icon" alt="Ikon Kapten Nay" style="width: 50px; height: 50px; border-radius: 14px; border: 2px solid #38BDF8;">
                 <div>
-                    <h3 class="text-lg font-extrabold text-sky-950 leading-tight">📲 Pasang di Layar HP</h3>
-                    <p class="text-xs font-bold text-slate-500">Layar penuh tegak (Portrait) seperti aplikasi!</p>
+                    <h3 style="font-size: 20px; color: #0C4A6E;">📲 Pasang di HP</h3>
+                    <p style="font-size: 13px; font-weight: 800; color: #64748B;">Tampilan tegak (Portrait)</p>
                 </div>
             </div>
-            <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-700 font-extrabold text-xl px-2">✕</button>
+            <button type="button" onclick="closeInstallModal()" class="link-btn" style="font-size: 24px; text-decoration: none; color: #64748B;">✕</button>
         </div>
 
-        <div id="native-install-banner" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-2.5 text-center">
-            <button onclick="triggerNativeInstall()" class="kid-btn btn-green w-full py-2.5 text-sm">
-                ✨ Pasang Otomatis Sekarang
+        <div id="native-install-banner" class="hidden" style="margin-bottom: 10px;">
+            <button type="button" onclick="triggerNativeInstall()" class="kid-btn btn-green btn-lg" style="font-size: 18px;">
+                ✨ Pasang ke Layar Utama
             </button>
         </div>
 
-        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 space-y-2 text-xs sm:text-sm text-slate-700 font-bold">
-            <div class="flex items-start gap-2">
-                <span class="bg-sky-600 text-white font-display font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] mt-0.5">1</span>
-                <span>Buka game ini di <strong>Google Chrome</strong> pada HP Android Anda.</span>
-            </div>
-            <div class="flex items-start gap-2">
-                <span class="bg-sky-600 text-white font-display font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] mt-0.5">2</span>
-                <span>Ketuk ikon <strong>Titik Tiga (⋮)</strong> di pojok kanan atas Chrome.</span>
-            </div>
-            <div class="flex items-start gap-2">
-                <span class="bg-sky-600 text-white font-display font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] mt-0.5">3</span>
-                <span>Pilih <strong>"Tambahkan ke Layar Utama"</strong> (<em>Add to Home Screen</em>).</span>
-            </div>
-            <div class="flex items-start gap-2">
-                <span class="bg-emerald-600 text-white font-display font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] mt-0.5">✓</span>
-                <span>Ikon <strong>Kapten Nay</strong> akan muncul di layar depan HP dan selalu terbuka tegak (<strong>Portrait</strong>).</span>
-            </div>
+        <div style="background: #F0F9FF; border: 2px solid #BAE6FD; border-radius: 18px; padding: 12px; font-size: 15px; font-weight: 800; color: #1E293B; line-height: 1.45; margin-bottom: 12px;">
+            <div>1. Buka game ini di <strong>Google Chrome</strong> HP.</div>
+            <div>2. Ketuk ikon <strong>Titik Tiga (⋮)</strong> di pojok kanan atas.</div>
+            <div>3. Pilih <strong>Tambahkan ke Layar Utama</strong>.</div>
         </div>
 
-        <button onclick="closeInstallModal()" class="kid-btn btn-blue w-full py-2.5 text-sm">
+        <button type="button" onclick="closeInstallModal()" class="kid-btn btn-blue btn-lg" style="font-size: 18px;">
             👍 Mengerti
         </button>
     </div>
@@ -522,143 +863,24 @@
 
 <script>
     /* =========================================================================
-       0. WEB APP MANIFEST PORTRAIT & FULLSCREEN LOCK PORTRAIT
+       1. TOMBOL LAYAR PENUH HYBRID PORTRAIT & PWA MANIFEST
     ========================================================================= */
+    let isFullscreenHybrid = false;
     let deferredInstallPrompt = null;
 
-    function generateCaptainNayIconDataURL(size) {
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        const s = size / 512;
-
-        const bgGrad = ctx.createLinearGradient(0, 0, 0, size);
-        bgGrad.addColorStop(0, '#38BDF8');
-        bgGrad.addColorStop(0.65, '#BAE6FD');
-        bgGrad.addColorStop(1, '#FEF08A');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, size, size);
-
-        ctx.fillStyle = '#0284C7';
-        ctx.beginPath();
-        ctx.moveTo(0, 365 * s);
-        ctx.quadraticCurveTo(128 * s, 330 * s, 256 * s, 365 * s);
-        ctx.quadraticCurveTo(384 * s, 400 * s, 512 * s, 365 * s);
-        ctx.lineTo(512 * s, 512 * s);
-        ctx.lineTo(0, 512 * s);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(256 * s, 252 * s, 165 * s, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.lineWidth = 10 * s;
-        ctx.strokeStyle = '#FACC15';
-        ctx.stroke();
-
-        ctx.fillStyle = '#3E2723';
-        ctx.beginPath();
-        ctx.arc(256 * s, 255 * s, 118 * s, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#FFDBAC';
-        ctx.beginPath();
-        ctx.arc(256 * s, 266 * s, 96 * s, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#3E2723';
-        ctx.beginPath();
-        ctx.moveTo(162 * s, 240 * s);
-        ctx.quadraticCurveTo(210 * s, 175 * s, 256 * s, 205 * s);
-        ctx.quadraticCurveTo(302 * s, 175 * s, 350 * s, 240 * s);
-        ctx.quadraticCurveTo(302 * s, 205 * s, 256 * s, 222 * s);
-        ctx.quadraticCurveTo(210 * s, 205 * s, 162 * s, 240 * s);
-        ctx.fill();
-
-        ctx.fillStyle = 'rgba(253, 164, 175, 0.75)';
-        ctx.beginPath();
-        ctx.ellipse(196 * s, 286 * s, 16 * s, 10 * s, 0, 0, Math.PI * 2);
-        ctx.ellipse(316 * s, 286 * s, 16 * s, 10 * s, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#1E293B';
-        ctx.beginPath();
-        ctx.arc(214 * s, 260 * s, 13 * s, 0, Math.PI * 2);
-        ctx.arc(298 * s, 260 * s, 13 * s, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(218 * s, 255 * s, 4.5 * s, 0, Math.PI * 2);
-        ctx.arc(302 * s, 255 * s, 4.5 * s, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#991B1B';
-        ctx.lineWidth = 10 * s;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(256 * s, 294 * s, 32 * s, 0.15 * Math.PI, 0.85 * Math.PI);
-        ctx.stroke();
-
-        ctx.fillStyle = '#0284C7';
-        ctx.beginPath();
-        ctx.moveTo(144 * s, 192 * s);
-        ctx.quadraticCurveTo(256 * s, 110 * s, 368 * s, 192 * s);
-        ctx.lineTo(352 * s, 214 * s);
-        ctx.lineTo(160 * s, 214 * s);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#FACC15';
-        ctx.fillRect(158 * s, 196 * s, 196 * s, 18 * s);
-
-        ctx.fillStyle = '#FEF08A';
-        ctx.beginPath();
-        ctx.arc(256 * s, 162 * s, 18 * s, 0, Math.PI * 2);
-        ctx.fill();
-
-        return canvas.toDataURL('image/png');
+    function updateFullscreenBtnUI() {
+        const btn = document.getElementById('btn-fullscreen');
+        if (!btn) return;
+        if (isFullscreenHybrid) {
+            btn.textContent = '✕ Keluar Penuh';
+            btn.className = 'kid-btn btn-orange btn-sm';
+        } else {
+            btn.textContent = '⛶ Layar Penuh';
+            btn.className = 'kid-btn btn-green btn-sm';
+        }
     }
 
-    function setupPWAManifestAndIcons() {
-        try {
-            const icon192 = generateCaptainNayIconDataURL(192);
-            const icon512 = generateCaptainNayIconDataURL(512);
-
-            const favEl = document.getElementById('pwa-favicon');
-            const appleEl = document.getElementById('pwa-apple-icon');
-            const previewEl = document.getElementById('install-preview-icon');
-            if (favEl) favEl.href = icon192;
-            if (appleEl) appleEl.href = icon512;
-            if (previewEl) previewEl.src = icon192;
-
-            // Wajib orientation: "portrait" & display: "standalone"
-            const manifestData = {
-                name: "Misi Kapten Nay: Petualangan 10 Level",
-                short_name: "Kapten Nay",
-                description: "Game edukasi petualangan 10 level untuk mengasah daya ingat, berhitung 1-20, dan kesabaran anak.",
-                start_url: window.location.href,
-                display: "standalone",
-                orientation: "portrait",
-                background_color: "#BAE6FD",
-                theme_color: "#0284C7",
-                icons: [
-                    { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-                    { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-                ]
-            };
-
-            const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-            const manifestURL = URL.createObjectURL(manifestBlob);
-            const manifestEl = document.getElementById('pwa-manifest');
-            if (manifestEl) manifestEl.href = manifestURL;
-        } catch (e) {}
-    }
-
-    // Kunci orientasi portrait setiap kali masuk fullscreen
-    function lockPortraitOrientation() {
+    function lockPortraitSafe() {
         try {
             if (screen.orientation && typeof screen.orientation.lock === 'function') {
                 screen.orientation.lock('portrait').catch(() => {});
@@ -666,38 +888,116 @@
         } catch (e) {}
     }
 
-    document.addEventListener('fullscreenchange', () => {
-        if (document.fullscreenElement) {
-            lockPortraitOrientation();
-        }
-    });
-    document.addEventListener('webkitfullscreenchange', () => {
-        if (document.webkitFullscreenElement) {
-            lockPortraitOrientation();
-        }
-    });
-
-    async function toggleFullScreenPortrait() {
+    async function toggleFullscreenHybrid() {
         playTone('click');
-        const docEl = document.documentElement;
-        try {
-            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        isFullscreenHybrid = !isFullscreenHybrid;
+
+        if (isFullscreenHybrid) {
+            document.body.classList.add('fullscreen-hybrid');
+            updateFullscreenBtnUI();
+            try {
+                const docEl = document.documentElement;
                 if (docEl.requestFullscreen) {
-                    await docEl.requestFullscreen();
+                    docEl.requestFullscreen().catch(() => {});
                 } else if (docEl.webkitRequestFullscreen) {
                     docEl.webkitRequestFullscreen();
                 }
-                lockPortraitOrientation();
-            } else {
-                if (document.exitFullscreen) {
-                    await document.exitFullscreen();
-                } else if (document.webkitExitFullscreen) {
+            } catch (e) {}
+            lockPortraitSafe();
+        } else {
+            document.body.classList.remove('fullscreen-hybrid');
+            updateFullscreenBtnUI();
+            try {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
                     document.webkitExitFullscreen();
                 }
-            }
-        } catch (e) {
-            lockPortraitOrientation();
+            } catch (e) {}
         }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+        if (document.fullscreenElement) {
+            isFullscreenHybrid = true;
+            document.body.classList.add('fullscreen-hybrid');
+            lockPortraitSafe();
+        }
+        updateFullscreenBtnUI();
+    });
+
+    function generateKaptenNayIcon(size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const s = size / 512;
+
+        const grad = ctx.createLinearGradient(0, 0, 0, size);
+        grad.addColorStop(0, '#38BDF8');
+        grad.addColorStop(0.65, '#BAE6FD');
+        grad.addColorStop(1, '#FEF08A');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = '#0284C7';
+        ctx.beginPath();
+        ctx.moveTo(0, 360 * s);
+        ctx.quadraticCurveTo(128 * s, 325 * s, 256 * s, 360 * s);
+        ctx.quadraticCurveTo(384 * s, 395 * s, 512 * s, 360 * s);
+        ctx.lineTo(512 * s, 512 * s);
+        ctx.lineTo(0, 512 * s);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(256 * s, 226 * s, 142 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 10 * s;
+        ctx.strokeStyle = '#FACC15';
+        ctx.stroke();
+
+        ctx.font = `${150 * s}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⛵', 256 * s, 224 * s);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `bold ${54 * s}px Fredoka, sans-serif`;
+        ctx.fillText('Kapten Nay', 256 * s, 438 * s);
+
+        return canvas.toDataURL('image/png');
+    }
+
+    function initPWAManifest() {
+        try {
+            const icon192 = generateKaptenNayIcon(192);
+            const icon512 = generateKaptenNayIcon(512);
+            const favEl = document.getElementById('pwa-favicon');
+            const appleEl = document.getElementById('pwa-apple-icon');
+            const prevEl = document.getElementById('install-preview-icon');
+            if (favEl) favEl.href = icon192;
+            if (appleEl) appleEl.href = icon512;
+            if (prevEl) prevEl.src = icon192;
+
+            const manifestData = {
+                name: "Misi Kapten Nay: Petualangan 10 Level",
+                short_name: "Kapten Nay",
+                start_url: window.location.href,
+                display: "standalone",
+                orientation: "portrait",
+                background_color: "#7DD3FC",
+                theme_color: "#0284C7",
+                icons: [
+                    { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+                    { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+            const manifestEl = document.getElementById('pwa-manifest');
+            if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
+        } catch (e) {}
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -717,772 +1017,512 @@
 
     function openInstallModal() {
         playTone('click');
-        const modal = document.getElementById('install-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        document.getElementById('install-modal').classList.remove('hidden');
     }
-
     function closeInstallModal() {
-        const modal = document.getElementById('install-modal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        document.getElementById('install-modal').classList.add('hidden');
     }
 
     /* =========================================================================
-       1. MUSIK LATAR KHAS ANAK KECIL (MARIMBA / KOTAK MUSIK) + EFEK SUARA
+       2. SUARA BACA BAHASA INDONESIA (WEB SPEECH API) & MUSIK KOTAK MUSIK ANAK
     ========================================================================= */
+    let currentSpokenCue = "Halo Kapten Nay! Ayo berpetualang bersama Adik Nazara dan Kucing Kitty!";
+
+    function speakText(text) {
+        try {
+            if (!('speechSynthesis' in window)) {
+                showToast("Suara baca belum didukung di browser ini.");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const clean = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+            const utter = new SpeechSynthesisUtterance(clean);
+            utter.lang = 'id-ID';
+            utter.rate = 0.92;
+            utter.pitch = 1.1;
+            window.speechSynthesis.speak(utter);
+        } catch (e) {}
+    }
+
+    function speakCurrentCue() {
+        playTone('click');
+        speakText(currentSpokenCue);
+    }
+
     let musicEnabled = true;
     let musicStarted = false;
-    let musicLoopTimer = null;
+    let musicTimer = null;
     let audioCtx = null;
 
-    function ensureAudioContext() {
+    function ensureAudioCtx() {
         if (!audioCtx) {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            audioCtx = new AudioContext();
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx();
         }
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
     }
 
-    // Melodi marimba ceria khas anak-anak dalam tangga nada C Mayor
-    const KIDS_MELODY_SEQ = [
-        // Frasa 1 (Ceria & Hangat)
-        { f: 523.25, d: 0.28 }, // C5
-        { f: 659.25, d: 0.28 }, // E5
-        { f: 783.99, d: 0.28 }, // G5
-        { f: 659.25, d: 0.28 }, // E5
-        { f: 880.00, d: 0.36 }, // A5
-        { f: 783.99, d: 0.36 }, // G5
-        { f: 659.25, d: 0.48 }, // E5
-        { f: 0,      d: 0.16 }, // jeda napas
-        // Frasa 2 (Bermain & Lembut)
-        { f: 587.33, d: 0.28 }, // D5
-        { f: 659.25, d: 0.28 }, // E5
-        { f: 698.46, d: 0.28 }, // F5
-        { f: 587.33, d: 0.28 }, // D5
-        { f: 659.25, d: 0.36 }, // E5
-        { f: 523.25, d: 0.48 }, // C5
-        { f: 0,      d: 0.20 },
-        // Frasa 3 (Riang)
-        { f: 783.99, d: 0.28 }, // G5
-        { f: 880.00, d: 0.28 }, // A5
-        { f: 783.99, d: 0.28 }, // G5
-        { f: 659.25, d: 0.28 }, // E5
-        { f: 587.33, d: 0.28 }, // D5
-        { f: 659.25, d: 0.28 }, // E5
-        { f: 523.25, d: 0.56 }, // C5
-        { f: 0,      d: 0.30 }
+    const KIDS_MARIMBA_NOTES = [
+        { f: 523.25, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 783.99, d: 0.28 }, { f: 659.25, d: 0.28 },
+        { f: 880.00, d: 0.36 }, { f: 783.99, d: 0.36 }, { f: 659.25, d: 0.46 }, { f: 0, d: 0.16 },
+        { f: 587.33, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 698.46, d: 0.28 }, { f: 587.33, d: 0.28 },
+        { f: 659.25, d: 0.36 }, { f: 523.25, d: 0.48 }, { f: 0, d: 0.20 },
+        { f: 783.99, d: 0.28 }, { f: 880.00, d: 0.28 }, { f: 783.99, d: 0.28 }, { f: 659.25, d: 0.28 },
+        { f: 587.33, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 523.25, d: 0.54 }, { f: 0, d: 0.28 }
     ];
+    let noteIndex = 0;
 
-    let melodyIndex = 0;
+    function playMarimbaTone(freq, dur) {
+        if (!musicEnabled || freq <= 0) return;
+        try {
+            const ctx = ensureAudioCtx();
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const over = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const overGain = ctx.createGain();
 
-    function playMarimbaNote(freq, duration) {
-        if (!musicEnabled || !audioCtx || freq <= 0) return;
-        const now = audioCtx.currentTime;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            over.type = 'triangle';
+            over.frequency.setValueAtTime(freq * 2, now);
 
-        // Nada utama lembut seperti marimba / celesta anak
-        const osc = audioCtx.createOscillator();
-        const overtone = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + dur + 0.18);
 
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
+            overGain.gain.setValueAtTime(0.01, now);
+            overGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
 
-        overtone.type = 'triangle';
-        overtone.frequency.setValueAtTime(freq * 2, now);
+            osc.connect(gain);
+            over.connect(overGain);
+            overGain.connect(gain);
+            gain.connect(ctx.destination);
 
-        const overtoneGain = audioCtx.createGain();
-        overtoneGain.gain.setValueAtTime(0.012, now);
-        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-
-        // Volume sangat lembut agar ramah telinga anak & tidak bising
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.055, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration + 0.18);
-
-        osc.connect(gain);
-        overtone.connect(overtoneGain);
-        overtoneGain.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start(now);
-        overtone.start(now);
-        osc.stop(now + duration + 0.2);
-        overtone.stop(now + duration + 0.2);
+            osc.start(now);
+            over.start(now);
+            osc.stop(now + dur + 0.2);
+            over.stop(now + dur + 0.2);
+        } catch (e) {}
     }
 
-    function scheduleNextMusicNote() {
+    function runMusicSchedule() {
         if (!musicEnabled || document.hidden) return;
-        const note = KIDS_MELODY_SEQ[melodyIndex];
-        playMarimbaNote(note.f, note.d);
-        melodyIndex = (melodyIndex + 1) % KIDS_MELODY_SEQ.length;
-
-        musicLoopTimer = setTimeout(() => {
-            scheduleNextMusicNote();
-        }, note.d * 1000);
+        const n = KIDS_MARIMBA_NOTES[noteIndex];
+        playMarimbaTone(n.f, n.d);
+        noteIndex = (noteIndex + 1) % KIDS_MARIMBA_NOTES.length;
+        musicTimer = setTimeout(runMusicSchedule, n.d * 1000);
     }
 
     function startBackgroundMusic() {
         if (!musicEnabled || musicStarted) return;
         try {
-            ensureAudioContext();
+            ensureAudioCtx();
             musicStarted = true;
-            scheduleNextMusicNote();
+            runMusicSchedule();
         } catch (e) {}
     }
 
     function stopBackgroundMusic() {
         musicStarted = false;
-        if (musicLoopTimer) {
-            clearTimeout(musicLoopTimer);
-            musicLoopTimer = null;
-        }
-    }
-
-    function updateMusicButtonUI() {
-        const btn = document.getElementById('btn-music');
-        if (!btn) return;
-        if (musicEnabled) {
-            btn.textContent = '🎵 Musik: Nyala';
-            btn.className = 'kid-btn btn-purple px-2.5 py-1.5 text-xs shrink-0';
-        } else {
-            btn.textContent = '🔇 Musik: Mati';
-            btn.className = 'kid-btn bg-slate-200 text-slate-700 shadow px-2.5 py-1.5 text-xs shrink-0';
+        if (musicTimer) {
+            clearTimeout(musicTimer);
+            musicTimer = null;
         }
     }
 
     function toggleMusic() {
         musicEnabled = !musicEnabled;
-        updateMusicButtonUI();
+        const btn = document.getElementById('btn-music');
         if (musicEnabled) {
+            btn.textContent = '🎵 Musik: Nyala';
+            btn.className = 'kid-btn btn-purple btn-sm';
             startBackgroundMusic();
             playTone('click');
         } else {
+            btn.textContent = '🔇 Musik: Mati';
+            btn.className = 'kid-btn btn-muted btn-sm';
             stopBackgroundMusic();
         }
     }
 
-    // Otomatis mulai musik lembut pada ketukan pertama anak di layar
     document.addEventListener('pointerdown', () => {
-        if (musicEnabled && !musicStarted) {
-            startBackgroundMusic();
-        }
+        if (musicEnabled && !musicStarted) startBackgroundMusic();
     }, { passive: true });
 
-    // Hentikan musik sementara saat aplikasi/tab disembunyikan
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-            stopBackgroundMusic();
-        } else if (musicEnabled) {
-            startBackgroundMusic();
-        }
+        if (document.hidden) stopBackgroundMusic();
+        else if (musicEnabled) startBackgroundMusic();
     });
 
     function playTone(type) {
         if (!musicEnabled) return;
         try {
-            ensureAudioContext();
-            const now = audioCtx.currentTime;
-
+            const ctx = ensureAudioCtx();
+            const now = ctx.currentTime;
             if (type === 'click') {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(480, now);
-                osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
-                gain.gain.setValueAtTime(0.14, now);
-                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.start(now); osc.stop(now + 0.1);
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(500, now);
+                o.frequency.exponentialRampToValueAtTime(720, now + 0.08);
+                g.gain.setValueAtTime(0.14, now);
+                g.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+                o.connect(g); g.connect(ctx.destination);
+                o.start(now); o.stop(now + 0.1);
             } else if (type === 'success') {
                 [523.25, 659.25, 783.99].forEach((f, i) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(f, now + i * 0.08);
-                    gain.gain.setValueAtTime(0.18, now + i * 0.08);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.2);
-                    osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.22);
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = 'triangle';
+                    o.frequency.setValueAtTime(f, now + i * 0.08);
+                    g.gain.setValueAtTime(0.18, now + i * 0.08);
+                    g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.2);
+                    o.connect(g); g.connect(ctx.destination);
+                    o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.22);
                 });
             } else if (type === 'alert') {
-                [392, 329.63].forEach((f, i) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(f, now + i * 0.13);
-                    gain.gain.setValueAtTime(0.15, now + i * 0.13);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.13 + 0.22);
-                    osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now + i * 0.13); osc.stop(now + i * 0.13 + 0.24);
+                [380, 310].forEach((f, i) => {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = 'sine';
+                    o.frequency.setValueAtTime(f, now + i * 0.12);
+                    g.gain.setValueAtTime(0.15, now + i * 0.12);
+                    g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.12 + 0.2);
+                    o.connect(g); g.connect(ctx.destination);
+                    o.start(now + i * 0.12); o.stop(now + i * 0.12 + 0.22);
                 });
             } else if (type === 'calm') {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(349.23, now);
-                osc.frequency.linearRampToValueAtTime(440, now + 0.45);
-                gain.gain.setValueAtTime(0.13, now);
-                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.start(now); osc.stop(now + 0.52);
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(360, now);
+                o.frequency.linearRampToValueAtTime(480, now + 0.45);
+                g.gain.setValueAtTime(0.14, now);
+                g.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                o.connect(g); g.connect(ctx.destination);
+                o.start(now); o.stop(now + 0.52);
             } else if (type === 'levelup') {
                 [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(f, now + i * 0.11);
-                    gain.gain.setValueAtTime(0.2, now + i * 0.11);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.11 + 0.32);
-                    osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now + i * 0.11); osc.stop(now + i * 0.11 + 0.35);
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = 'triangle';
+                    o.frequency.setValueAtTime(f, now + i * 0.1);
+                    g.gain.setValueAtTime(0.2, now + i * 0.1);
+                    g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.1 + 0.3);
+                    o.connect(g); g.connect(ctx.destination);
+                    o.start(now + i * 0.1); o.stop(now + i * 0.1 + 0.32);
                 });
             }
         } catch (e) {}
     }
 
-    function showToast(msg, duration = 3000) {
-        const toast = document.getElementById('toast-banner');
-        toast.textContent = msg;
-        toast.classList.remove('hidden', 'shake-anim');
-        void toast.offsetWidth;
-        toast.classList.add('shake-anim');
+    function showToast(msg, duration = 2800) {
+        const box = document.getElementById('toast-banner');
+        box.textContent = msg;
+        box.classList.remove('hidden', 'shake-anim');
+        void box.offsetWidth;
+        box.classList.add('shake-anim');
         clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => {
-            toast.classList.add('hidden');
-        }, duration);
+        window._toastTimer = setTimeout(() => box.classList.add('hidden'), duration);
     }
 
     /* =========================================================================
-       2. AVATAR SVG EKSPRESIF (KAPTEN NAY, SORA, KIRA)
-    ========================================================================= */
-    function getCharacterSVG(character, mood = 'happy') {
-        const configs = {
-            nay: {
-                hair: '#3E2723',
-                skin: '#FFDBAC',
-                hatColor: '#0284C7',
-                hatTrim: '#FACC15',
-                shirt: '#0EA5E9',
-                accessory: 'captain'
-            },
-            sora: {
-                hair: '#5E35B1',
-                skin: '#FFE0BD',
-                hatColor: '#8B5CF6',
-                hatTrim: '#DDD6FE',
-                shirt: '#7C3AED',
-                accessory: 'glasses'
-            },
-            kira: {
-                hair: '#C2410C',
-                skin: '#F1C27D',
-                hatColor: '#F97316',
-                hatTrim: '#FED7AA',
-                shirt: '#EA580C',
-                accessory: 'goggles'
-            }
-        };
-        const c = configs[character];
-
-        let brows = '', mouth = '', badge = '';
-        if (mood === 'happy') {
-            brows = `<path d="M33 43 Q38 40 43 43" stroke="#2D1B14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                     <path d="M57 43 Q62 40 67 43" stroke="#2D1B14" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-            mouth = `<path d="M41 63 Q50 72 59 63" stroke="#991B1B" stroke-width="3" fill="#FCA5A5" stroke-linecap="round"/>`;
-            badge = `<text x="75" y="30" font-size="14">✨</text>`;
-        } else if (mood === 'thinking') {
-            brows = `<path d="M33 43 Q38 40 43 43" stroke="#2D1B14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                     <path d="M57 40 Q62 38 67 41" stroke="#2D1B14" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-            mouth = `<circle cx="52" cy="65" r="3.5" fill="#991B1B"/>`;
-            badge = `<text x="75" y="28" font-size="14">💭</text>`;
-        } else if (mood === 'worried') {
-            brows = `<path d="M33 45 Q38 40 43 41" stroke="#2D1B14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                     <path d="M57 41 Q62 40 67 45" stroke="#2D1B14" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-            mouth = `<path d="M42 67 Q50 61 58 67" stroke="#991B1B" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
-            badge = `<path d="M76 38 Q80 46 76 50 Q72 46 76 38 Z" fill="#38BDF8"/>`;
-        } else if (mood === 'annoyed') {
-            brows = `<path d="M33 40 L44 45" stroke="#2D1B14" stroke-width="3" stroke-linecap="round"/>
-                     <path d="M67 40 L56 45" stroke="#2D1B14" stroke-width="3" stroke-linecap="round"/>`;
-            mouth = `<path d="M41 67 L46 64 L50 67 L54 64 L59 67" stroke="#991B1B" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-            badge = `<text x="74" y="30" font-size="14">💢</text>`;
-        } else {
-            brows = `<path d="M34 43 Q38 42 42 43" stroke="#2D1B14" stroke-width="2.3" fill="none" stroke-linecap="round"/>
-                     <path d="M58 43 Q62 42 66 43" stroke="#2D1B14" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
-            mouth = `<path d="M43 64 Q50 69 57 64" stroke="#991B1B" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-            badge = `<text x="75" y="30" font-size="14">🍃</text>`;
-        }
-
-        let accessorySVG = '';
-        if (c.accessory === 'captain') {
-            accessorySVG = `
-                <path d="M22 33 Q50 14 78 33 L74 39 L26 39 Z" fill="${c.hatColor}"/>
-                <rect x="25" y="34" width="50" height="5" rx="2" fill="${c.hatTrim}"/>
-                <circle cx="50" cy="25" r="4.5" fill="${c.hatTrim}"/>
-            `;
-        } else if (c.accessory === 'glasses') {
-            accessorySVG = `
-                <circle cx="38" cy="50" r="8.5" stroke="#4C1D95" stroke-width="2.2" fill="rgba(255,255,255,0.25)"/>
-                <circle cx="62" cy="50" r="8.5" stroke="#4C1D95" stroke-width="2.2" fill="rgba(255,255,255,0.25)"/>
-                <line x1="46.5" y1="50" x2="53.5" y2="50" stroke="#4C1D95" stroke-width="2.2"/>
-            `;
-        } else if (c.accessory === 'goggles') {
-            accessorySVG = `
-                <rect x="26" y="25" width="48" height="11" rx="5" fill="#334155"/>
-                <circle cx="39" cy="30.5" r="6.5" fill="#BAE6FD" stroke="#F59E0B" stroke-width="2.5"/>
-                <circle cx="61" cy="30.5" r="6.5" fill="#BAE6FD" stroke="#F59E0B" stroke-width="2.5"/>
-            `;
-        }
-
-        return `
-        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
-            <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="3"/>
-            <path d="M22 48 Q18 78 28 84 L72 84 Q82 78 78 48 Z" fill="${c.hair}"/>
-            <path d="M26 88 Q50 72 74 88 Z" fill="${c.shirt}"/>
-            <circle cx="50" cy="52" r="24" fill="${c.skin}"/>
-            <path d="M26 46 Q35 28 50 34 Q65 28 74 46 Q62 36 50 40 Q38 36 26 46 Z" fill="${c.hair}"/>
-            <ellipse cx="33" cy="57" rx="4" ry="2.5" fill="#FDA4AF" opacity="0.7"/>
-            <ellipse cx="67" cy="57" rx="4" ry="2.5" fill="#FDA4AF" opacity="0.7"/>
-            <circle cx="38" cy="50" r="3.5" fill="#1E293B"/>
-            <circle cx="39" cy="49" r="1.2" fill="#FFFFFF"/>
-            <circle cx="62" cy="50" r="3.5" fill="#1E293B"/>
-            <circle cx="63" cy="49" r="1.2" fill="#FFFFFF"/>
-            ${brows}
-            ${mouth}
-            ${accessorySVG}
-            ${badge}
-        </svg>`;
-    }
-
-    function setTeamMoods(nayMood, soraMood, kiraMood, speaker, text) {
-        document.getElementById('stage-avatar-nay').innerHTML = getCharacterSVG('nay', nayMood);
-        document.getElementById('stage-avatar-sora').innerHTML = getCharacterSVG('sora', soraMood);
-        document.getElementById('stage-avatar-kira').innerHTML = getCharacterSVG('kira', kiraMood);
-        if (speaker) document.getElementById('speaker-name').textContent = speaker;
-        if (text) document.getElementById('story-dialogue').textContent = text;
-    }
-
-    /* =========================================================================
-       3. DATA 10 LEVEL SESUAI SPESIFIKASI (SEMUA HITUNGAN MAKSIMAL 20)
+       3. DATA 10 POS PETUALANGAN (KALIMAT PENDEK ANAK 6 TAHUN & HITUNGAN <= 20)
     ========================================================================= */
     const LEVELS_DATA = [
         {
             id: 1,
             title: "Dermaga Awal",
             icon: "⛵",
-            shortDesc: "Kotak Bekal Perahu",
-            memTime: 10,
-            memPrompt: "Ingat berat 3 kotak bekal ini: 4, 5, dan 3 ya!",
-            memCards: [
-                { label: "🧺 Kotak A", value: "4", color: "bg-sky-100 border-sky-300 text-sky-900" },
-                { label: "🧺 Kotak B", value: "5", color: "bg-amber-100 border-amber-300 text-amber-900" },
-                { label: "🧺 Kotak C", value: "3", color: "bg-emerald-100 border-emerald-300 text-emerald-900" },
-                { label: "⛵ Target Perahu", value: "9", color: "bg-rose-100 border-rose-400 text-rose-900" }
+            shortDesc: "Muat perahu bekal",
+            cards: [
+                { label: "🍞 Roti", value: "4", cls: "mem-sky" },
+                { label: "🥛 Susu", value: "5", cls: "mem-amber" },
+                { label: "🍎 Apel", value: "3", cls: "mem-green" }
             ],
-            p2Intro: "Pilih 2 kotak bekal yang jumlah beratnya pas 9 untuk naik ke perahu!",
-            p2Type: "multi-select",
-            p2Options: [
-                { id: "A", label: "🧺 Kotak A" },
-                { id: "B", label: "🧺 Kotak B" },
-                { id: "C", label: "🧺 Kotak C" }
+            p2Cue: "Berapa jumlah Roti (4) dan Susu (5)?",
+            p2Answer: 9,
+            p2Hint: "4 ditambah 5 sama dengan 9!",
+            p3WhoIcon: "🐱🐾",
+            p3WhoName: "Kucing Kitty Kesal",
+            p3CrisisCue: "Byur! Ombak membasahi Roti. Kucing Kitty kesal!",
+            p3PanicText: "Meong! Bekal Roti basah kena ombak!",
+            p3CalmOptions: [
+                { text: "🐱 Tenang ya Kucing Kitty. Kita ganti pakai Apel saja!", good: true },
+                { text: "😠 Kenapa Kucing Kitty marah-marah terus?", good: false }
             ],
-            p2SelectCount: 2,
-            p2Correct: ["A", "B"], // 4 + 5 = 9
-            p2Hint: "Kotak A (4) + Kotak B (5) = 9!",
-            p3EventTitle: "🌊 Ombak Membasahi Kotak A!",
-            p3EventDesc: "Byuur! Ombak membasahi Kotak A sehingga beratnya bertambah 2 (dari 4 jadi 6). Perahu tetap minta berat 9!",
-            p3Character: "kira",
-            p3PanicQuote: "Kira: \"Aduh! Kotak A basah dan jadi lebih berat! Aku kesal, ayo batal berangkat saja!\"",
-            p3EmpathyOptions: [
-                { text: "\"Tarik napas pelan dulu, Kira. Tidak apa-apa, kita bisa pakai Kotak A (6) dan Kotak C (3)!\"", good: true },
-                { text: "\"Kamu sih menaruh kotaknya terlalu pinggir!\"", good: false }
-            ],
-            p3RecalcPrompt: "Kotak A sekarang beratnya 6 (Kotak B = 5, Kotak C = 3). Pilih 2 kotak agar pas 9!",
-            p3Type: "multi-select",
-            p3Options: [
-                { id: "A", label: "🧺 Kotak A (6)" },
-                { id: "B", label: "🧺 Kotak B" },
-                { id: "C", label: "🧺 Kotak C" }
-            ],
-            p3SelectCount: 2,
-            p3Correct: ["A", "C"], // 6 + 3 = 9
-            p3Hint: "Kotak A (6) + Kotak C (3) = 9!",
-            journalQuestion: "Saat ombak membasahi kotak bekal, sikap baik apa yang dilakukan Kapten Nay?",
-            journalChoices: [
-                "💖 Menenangkan Kira dulu lalu menukar pasangan kotak dengan sabar.",
-                "🧠 Tetap tenang dan menghitung ulang sampai ketemu angka 9."
+            p3RecalcCue: "Roti basah! Hitung jumlah Susu (5) dan Apel (3).",
+            p3RecalcAnswer: 8,
+            p3RecalcHint: "5 ditambah 3 sama dengan 8!",
+            stickers: [
+                "💖 Sabar menenangkan Kucing Kitty",
+                "🧠 Pintar menghitung ulang bekal"
             ]
         },
         {
             id: 2,
             title: "Hutan Bambu",
             icon: "🎋",
-            shortDesc: "Langkah Peta Hutan",
-            memTime: 10,
-            memPrompt: "Ingat langkah di peta hutan bambu: Maju 6, Mundur 2, Maju 5!",
-            memCards: [
-                { label: "➡️ Langkah 1", value: "Maju 6", color: "bg-emerald-100 border-emerald-300 text-emerald-900" },
-                { label: "⬅️ Langkah 2", value: "Mundur 2", color: "bg-rose-100 border-rose-300 text-rose-900" },
-                { label: "➡️ Langkah 3", value: "Maju 5", color: "bg-sky-100 border-sky-300 text-sky-900" }
+            shortDesc: "Hitung langkah jalan",
+            cards: [
+                { label: "➡️ Maju", value: "6", cls: "mem-green" },
+                { label: "⬅️ Mundur", value: "2", cls: "mem-pink" },
+                { label: "➡️ Lagi", value: "5", cls: "mem-sky" }
             ],
-            p2Intro: "Hitung langkah kita dari 0: Maju 6, lalu Mundur 2, lalu Maju 5. Kita sampai di angka berapa?",
-            p2Type: "digit-keypad",
-            p2InputLabel: "Ketik angka langkah kita:",
-            p2Correct: 9, // 6 - 2 + 5 = 9
-            p2Hint: "6 - 2 = 4. Lalu 4 + 5 = 9!",
-            p3EventTitle: "🌿 Ranting Besar Menutup Jalan!",
-            p3EventDesc: "Kraak! Ranting bambu jatuh menutup jalan di depan kita (angka 9). Kita harus mundur 3 langkah ke pos aman!",
-            p3Character: "sora",
-            p3PanicQuote: "Sora: \"Aduh, jalannya tertutup ranting! Aku takut kita tersesat di hutan bambu!\"",
-            p3EmpathyOptions: [
-                { text: "\"Jangan takut, Sora. Kita mundur 3 langkah pelan-pelan bersama-sama ya!\"", good: true },
-                { text: "\"Jangan menangis, jalan saja terus menabrak ranting!\"", good: false }
+            p2Cue: "Maju 6, mundur 2, lalu maju 5. Jadi berapa?",
+            p2Answer: 9,
+            p2Hint: "6 dikurang 2 jadi 4. Lalu 4 ditambah 5 jadi 9!",
+            p3WhoIcon: "👧🎀",
+            p3WhoName: "Adik Nazara Cemas",
+            p3CrisisCue: "Kraak! Pohon tumbang menutup jalan. Adik Nazara takut!",
+            p3PanicText: "Kakak Nay, jalannya tertutup pohon! Aku takut!",
+            p3CalmOptions: [
+                { text: "🤗 Jangan takut Adik Nazara. Kita mundur pelan bersama!", good: true },
+                { text: "🏃 Ayo lari sendiri meninggalkan Adik Nazara!", good: false }
             ],
-            p3RecalcPrompt: "Dari angka 9 tadi, kita mundur 3 langkah (9 - 3). Sekarang kita ada di angka berapa?",
-            p3Type: "digit-keypad",
-            p3InputLabel: "Ketik angka pos aman (9 - 3):",
-            p3Correct: 6, // 9 - 3 = 6
-            p3Hint: "Hitung mundur dari 9 sebanyak 3 langkah: 9 - 3 = 6!",
-            journalQuestion: "Apa yang kita lakukan saat jalan tertutup ranting di Hutan Bambu?",
-            journalChoices: [
-                "🍃 Menghibur Sora dan mundur 3 langkah dengan tenang.",
-                "🤝 Tetap kompak mencari jalan aman tanpa panik."
+            p3RecalcCue: "Dari angka 9, kita mundur 3 langkah. Jadi berapa?",
+            p3RecalcAnswer: 6,
+            p3RecalcHint: "9 dikurang 3 sama dengan 6!",
+            stickers: [
+                "🤗 Menjaga Adik Nazara tetap aman",
+                "🍃 Mundur pelan tanpa rasa panik"
             ]
         },
         {
             id: 3,
             title: "Jembatan Sungai",
             icon: "🌉",
-            shortDesc: "Papan Kayu Jembatan",
-            memTime: 10,
-            memPrompt: "Ingat papan kayu jembatan (7 dan 8) dan stok kayu kita (18)!",
-            memCards: [
-                { label: "🪵 Papan Kiri", value: "7", color: "bg-sky-100 border-sky-300 text-sky-900" },
-                { label: "🪵 Papan Kanan", value: "8", color: "bg-sky-100 border-sky-300 text-sky-900" },
-                { label: "📦 Stok Kayu", value: "18", color: "bg-amber-100 border-amber-400 text-amber-950" }
+            shortDesc: "Susun papan kayu",
+            cards: [
+                { label: "🪵 Kiri", value: "7", cls: "mem-sky" },
+                { label: "🪵 Kanan", value: "8", cls: "mem-amber" },
+                { label: "📦 Stok", value: "18", cls: "mem-green" }
             ],
-            p2Intro: "Berapa jumlah papan kayu yang dipakai untuk Papan Kiri (7) dan Papan Kanan (8)?",
-            p2Type: "digit-keypad",
-            p2InputLabel: "Ketik jumlah papan kayu (7 + 8):",
-            p2Correct: 15, // 7 + 8 = 15
-            p2Hint: "Hitung 7 + 8 = 15 papan kayu!",
-            p3EventTitle: "💦 Air Sungai Menggeser Jembatan!",
-            p3EventDesc: "Byur! Air sungai menggeser jembatan sehingga butuh tambahan 4 papan kayu lagi. Semua papan dibutuhkan menjadi 15 + 4 = 19, padahal stok kayu kita cuma 18! Kurang berapa papan?",
-            p3Character: "sora",
-            p3PanicQuote: "Sora: \"Maaf Kapten Nay... jembatannya butuh 19 papan, tapi stok kita hanya 18! Ayo bongkar semuanya!\"",
-            p3EmpathyOptions: [
-                { text: "\"Tidak usah dibongkar, Sora! Kita cari saja kekurangannya di pinggir sungai!\"", good: true },
-                { text: "\"Bongkar saja semua jembatan yang sudah jadi!\"", good: false }
+            p2Cue: "Berapa jumlah Papan Kiri (7) dan Kanan (8)?",
+            p2Answer: 15,
+            p2Hint: "7 ditambah 8 sama dengan 15!",
+            p3WhoIcon: "👧🎀",
+            p3WhoName: "Adik Nazara Sedih",
+            p3CrisisCue: "Air sungai naik! Butuh 19 papan, stok cuma 18.",
+            p3PanicText: "Yah, papan kayunya kurang! Jembatannya tidak sampai!",
+            p3CalmOptions: [
+                { text: "🪵 Tidak apa-apa Adik Nazara! Kita cari sisanya saja.", good: true },
+                { text: "💥 Ayo bongkar semua jembatan yang sudah jadi!", good: false }
             ],
-            p3RecalcPrompt: "Butuh 19 papan kayu, sedangkan stok kita ada 18 papan. Kurang berapa papan lagi (19 - 18)?",
-            p3Type: "digit-keypad",
-            p3InputLabel: "Ketik kekurangan papan (19 - 18):",
-            p3Correct: 1, // 19 - 18 = 1
-            p3Hint: "19 dikurangi 18 = 1 papan lagi!",
-            journalQuestion: "Mengapa kita tidak membongkar seluruh jembatan saat kurang 1 papan?",
-            journalChoices: [
-                "🪵 Karena kita cukup mencari 1 papan tambahan tanpa merusak yang sudah ada.",
-                "💖 Tetap sabar dan tidak menyalahkan Sora."
+            p3RecalcCue: "Butuh 19 papan, stok ada 18. Kurang berapa?",
+            p3RecalcAnswer: 1,
+            p3RecalcHint: "19 dikurang 18 sama dengan 1!",
+            stickers: [
+                "🪵 Mencari kekurangan papan dengan sabar",
+                "💖 Menghibur Adik Nazara dengan lembut"
             ]
         },
         {
             id: 4,
             title: "Gua Kristal",
             icon: "💎",
-            shortDesc: "Nilai Batu Kristal",
-            memTime: 10,
-            memPrompt: "Ingat nilai 3 batu kristal ini: Biru = 4, Merah = 6, Kuning = 5!",
-            memCards: [
-                { label: "🔵 Biru", value: "4", color: "bg-sky-100 border-sky-300 text-sky-900" },
-                { label: "🔴 Merah", value: "6", color: "bg-rose-100 border-rose-300 text-rose-900" },
-                { label: "🟡 Kuning", value: "5", color: "bg-amber-100 border-amber-300 text-amber-900" }
+            shortDesc: "Buka pintu batu",
+            cards: [
+                { label: "🔵 Biru", value: "4", cls: "mem-sky" },
+                { label: "🔴 Merah", value: "6", cls: "mem-pink" },
+                { label: "🟡 Kuning", value: "5", cls: "mem-amber" }
             ],
-            p2Intro: "Berapa jumlah nilai seluruh batu kristal (Biru + Merah + Kuning)?",
-            p2Type: "digit-keypad",
-            p2InputLabel: "Ketik jumlah 3 batu kristal:",
-            p2Correct: 15, // 4 + 6 + 5 = 15
-            p2Hint: "Biru (4) + Merah (6) + Kuning (5) = 15!",
-            p3EventTitle: "🔐 Pintu Gua Minta Kode Dikurangi 3!",
-            p3EventDesc: "Klik! Pintu gua bersinar dan meminta kode awal (15) dikurangi 3 agar pintu terbuka!",
-            p3Character: "kira",
-            p3PanicQuote: "Kira: \"Hah?! Pintunya belum terbuka dan malah minta dihitung ulang lagi!\"",
-            p3EmpathyOptions: [
-                { text: "\"Sabar ya Kira, tinggal dikurangi 3 saja kok! Ayo kita hitung sama-sama!\"", good: true },
-                { text: "\"Ayo kita pukul saja pintu guanya biar cepat buka!\"", good: false }
+            p2Cue: "Jumlahkan semua kristal: Biru (4) + Merah (6) + Kuning (5).",
+            p2Answer: 15,
+            p2Hint: "4 + 6 = 10, lalu 10 + 5 = 15!",
+            p3WhoIcon: "🐱🐾",
+            p3WhoName: "Kucing Kitty Gemas",
+            p3CrisisCue: "Klik! Pintu batu minta angka 15 dikurangi 3.",
+            p3PanicText: "Meong! Pintunya belum terbuka juga!",
+            p3CalmOptions: [
+                { text: "😊 Sabar ya Kucing Kitty, tinggal dikurangi 3 kok!", good: true },
+                { text: "👊 Ayo kita pukul pintu batunya biar terbuka!", good: false }
             ],
-            p3RecalcPrompt: "Jumlah kristal tadi 15. Sekarang kurangi 3 (15 - 3). Berapa kode pintu gua?",
-            p3Type: "digit-keypad",
-            p3InputLabel: "Ketik kode pintu gua (15 - 3):",
-            p3Correct: 12, // 15 - 3 = 12
-            p3Hint: "Hitung 15 - 3 = 12!",
-            journalQuestion: "Bagaimana sikap Kapten Nay saat pintu gua meminta hitungan kedua?",
-            journalChoices: [
-                "😊 Tetap sabar menghitung 15 - 3 tanpa marah.",
-                "💎 Mengingat nilai batu kristal dengan cermat."
+            p3RecalcCue: "Angka 15 dikurangi 3. Berapa kode pintu batu?",
+            p3RecalcAnswer: 12,
+            p3RecalcHint: "15 dikurang 3 sama dengan 12!",
+            stickers: [
+                "💎 Teliti menghitung kode pintu batu",
+                "🐱 Menenangkan Kucing Kitty dengan sabar"
             ]
         },
         {
             id: 5,
             title: "Lembah Angin",
             icon: "🎐",
-            shortDesc: "Kekuatan Kincir Angin",
-            memTime: 10,
-            memPrompt: "Ingat kekuatan 4 kincir angin ini: 3, 7, 11, dan 9!",
-            memCards: [
-                { label: "🌸 Kincir A", value: "3", color: "bg-pink-100 border-pink-300 text-pink-900" },
-                { label: "🌼 Kincir B", value: "7", color: "bg-amber-100 border-amber-300 text-amber-900" },
-                { label: "🍀 Kincir C", value: "11", color: "bg-emerald-100 border-emerald-300 text-emerald-900" },
-                { label: "🌊 Kincir D", value: "9", color: "bg-sky-100 border-sky-300 text-sky-900" }
+            shortDesc: "Nyalakan kincir",
+            cards: [
+                { label: "🌸 Kincir 1", value: "6", cls: "mem-pink" },
+                { label: "🌼 Kincir 2", value: "8", cls: "mem-amber" },
+                { label: "🍀 Kincir 3", value: "4", cls: "mem-green" }
             ],
-            p2Intro: "Klik 4 kincir secara berurutan dari angka PALING KECIL ke PALING BESAR!",
-            p2Type: "order-only",
-            p2Items: [
-                { id: "A", label: "🌸 Kincir A" },
-                { id: "B", label: "🌼 Kincir B" },
-                { id: "C", label: "🍀 Kincir C" },
-                { id: "D", label: "🌊 Kincir D" }
+            p2Cue: "Berapa jumlah Kincir 1 (6) dan Kincir 2 (8)?",
+            p2Answer: 14,
+            p2Hint: "6 ditambah 8 sama dengan 14!",
+            p3WhoIcon: "🐱🐾",
+            p3WhoName: "Kucing Kitty Terburu-buru",
+            p3CrisisCue: "Wussh! Angin kencang memadamkan Kincir 2 (8)!",
+            p3PanicText: "Meong! Kincirnya mati tertiup angin! Pencet semua tombol!",
+            p3CalmOptions: [
+                { text: "🍃 Tarik napas dulu Kucing Kitty, jangan terburu-buru.", good: true },
+                { text: "⚡ Tekan semua tombolnya dengan cepat sekarang!", good: false }
             ],
-            p2CorrectOrder: ["A", "B", "D", "C"], // 3, 7, 9, 11
-            p2Hint: "Urutannya: 3 (Kincir A), 7 (Kincir B), 9 (Kincir D), 11 (Kincir C)!",
-            p3EventTitle: "🌪️ Angin Kencang Memadamkan 2 Kincir!",
-            p3EventDesc: "Wuuush! Angin kencang memadamkan 2 kincir terbesar (Kincir C = 11 dan Kincir D = 9). Ayo nyalakan ulang dari yang lebih kecil dulu!",
-            p3Character: "kira",
-            p3PanicQuote: "Kira: \"Kincirnya mati tertiup angin! Aku mau pencet semua tombol secepatnya!\"",
-            p3EmpathyOptions: [
-                { text: "\"Tarik napas dulu Kira, jangan buru-buru. Kita nyalakan Kincir D (9) lalu Kincir C (11)!\"", good: true },
-                { text: "\"Cepat tekan semua tombolnya sekarang juga!\"", good: false }
-            ],
-            p3RecalcPrompt: "Susun ulang 2 kincir yang padam dari yang lebih kecil (9 dulu, lalu 11)!",
-            p3Type: "order-only",
-            p3Items: [
-                { id: "A", label: "🌸 Kincir A" },
-                { id: "B", label: "🌼 Kincir B" },
-                { id: "C", label: "🍀 Kincir C" },
-                { id: "D", label: "🌊 Kincir D" }
-            ],
-            p3CorrectOrder: ["D", "C"], // 9 lalu 11
-            p3Hint: "Klik 🌊 Kincir D (9) dulu, lalu 🍀 Kincir C (11)!",
-            journalQuestion: "Mengapa kita perlu tarik napas sebelum menekan tombol kincir?",
-            journalChoices: [
-                "🍃 Supaya hati tenang dan urutan kincir tidak salah.",
-                "🎐 Membantu Kira supaya tidak terburu-buru."
+            p3RecalcCue: "Sekarang tinggal Kincir 1 (6) dan Kincir 3 (4). Jumlahnya?",
+            p3RecalcAnswer: 10,
+            p3RecalcHint: "6 ditambah 4 sama dengan 10!",
+            stickers: [
+                "🍃 Tidak terburu-buru saat angin kencang",
+                "🎐 Bekerja sama menyalakan kincir"
             ]
         },
         {
             id: 6,
-            title: "Rawa Katak",
+            title: "Rawa Kabut",
             icon: "🐸",
-            shortDesc: "Batu Lompat Katak",
-            memTime: 10,
-            memPrompt: "Ingat angka pada 4 batu lompat katak: 4, 6, 3, dan 7!",
-            memCards: [
-                { label: "🪨 Batu 1", value: "4", color: "bg-emerald-100 border-emerald-300 text-emerald-900" },
-                { label: "🪨 Batu 2", value: "6", color: "bg-teal-100 border-teal-300 text-teal-900" },
-                { label: "🪨 Batu 3", value: "3", color: "bg-amber-100 border-amber-300 text-amber-900" },
-                { label: "🪨 Batu 4", value: "7", color: "bg-purple-100 border-purple-300 text-purple-900" }
+            shortDesc: "Batu loncatan",
+            cards: [
+                { label: "🪨 Batu A", value: "5", cls: "mem-green" },
+                { label: "🪨 Batu B", value: "7", cls: "mem-sky" },
+                { label: "🪨 Batu C", value: "4", cls: "mem-amber" }
             ],
-            p2Intro: "Pilih 2 batu lompat yang jika dijumlahkan hasilnya tepat 13!",
-            p2Type: "multi-select",
-            p2Options: [
-                { id: "B1", label: "🪨 Batu 1" },
-                { id: "B2", label: "🪨 Batu 2" },
-                { id: "B3", label: "🪨 Batu 3" },
-                { id: "B4", label: "🪨 Batu 4" }
+            p2Cue: "Berapa jumlah Batu A (5) dan Batu B (7)?",
+            p2Answer: 12,
+            p2Hint: "5 ditambah 7 sama dengan 12!",
+            p3WhoIcon: "👧🎀",
+            p3WhoName: "Adik Nazara Kaget",
+            p3CrisisCue: "Blub! Batu B (7) tenggelam di rawa kabut!",
+            p3PanicText: "Aduh! Batunya tenggelam! Bagaimana kita lewat?",
+            p3CalmOptions: [
+                { text: "🐸 Tenang Adik Nazara, kita lewat Batu A dan Batu C!", good: true },
+                { text: "😢 Kita tidak bisa lewat dan harus pulang!", good: false }
             ],
-            p2SelectCount: 2,
-            p2Correct: ["B2", "B4"], // 6 + 7 = 13
-            p2Hint: "Batu 2 (6) + Batu 4 (7) = 13!",
-            p3EventTitle: "🫧 Batu 4 (Angka 7) Tenggelam!",
-            p3EventDesc: "Blub! Batu 4 yang angkanya 7 tenggelam ke rawa! Sekarang kita pakai 3 batu lain yang tersisa (4, 6, dan 3) supaya jumlahnya tetap 13!",
-            p3Character: "kira",
-            p3PanicQuote: "Kira: \"Batu angka 7 tenggelam! Bagaimana kita bisa menyeberang rawa katak ini?!\"",
-            p3EmpathyOptions: [
-                { text: "\"Tenang Kira, masih ada 3 batu lain! Ayo kita gabungkan Batu 1, Batu 2, dan Batu 3!\"", good: true },
-                { text: "\"Jangan berteriak, nanti kataknya kaget!\"", good: false }
-            ],
-            p3RecalcPrompt: "Pilih 3 batu yang tersisa agar jumlahnya pas 13!",
-            p3Type: "multi-select",
-            p3Options: [
-                { id: "B1", label: "🪨 Batu 1" },
-                { id: "B2", label: "🪨 Batu 2" },
-                { id: "B3", label: "🪨 Batu 3" }
-            ],
-            p3SelectCount: 3,
-            p3Correct: ["B1", "B2", "B3"], // 4 + 6 + 3 = 13
-            p3Hint: "Batu 1 (4) + Batu 2 (6) + Batu 3 (3) = 13!",
-            journalQuestion: "Apa yang dilakukan Kapten Nay saat batu angka 7 tenggelam?",
-            journalChoices: [
-                "🐸 Mencari kombinasi batu lain (4 + 6 + 3 = 13) dengan tenang.",
-                "💖 Menenangkan Kira supaya tetap semangat menyeberang."
+            p3RecalcCue: "Batu B tenggelam! Hitung Batu A (5) + Batu C (4).",
+            p3RecalcAnswer: 9,
+            p3RecalcHint: "5 ditambah 4 sama dengan 9!",
+            stickers: [
+                "🐸 Berani mencari batu pijakan baru",
+                "💖 Menggandeng Adik Nazara menyeberang"
             ]
         },
         {
             id: 7,
-            title: "Mata Air Oasis",
+            title: "Pos Air Oasis",
             icon: "⛲",
-            shortDesc: "Berbagi Air Minum",
-            memTime: 10,
-            memPrompt: "Ingat stok botol air (16 liter) dan kebutuhan Pos A (5) serta Pos B (6)!",
-            memCards: [
-                { label: "🧴 Stok Air", value: "16", color: "bg-sky-100 border-sky-400 text-sky-950" },
-                { label: "🏕️ Pos A", value: "5", color: "bg-amber-100 border-amber-300 text-amber-900" },
-                { label: "🏕️ Pos B", value: "6", color: "bg-emerald-100 border-emerald-300 text-emerald-900" }
+            shortDesc: "Bagi air minum",
+            cards: [
+                { label: "🧴 Botol", value: "16", cls: "mem-sky" },
+                { label: "🏕️ Pos A", value: "6", cls: "mem-amber" },
+                { label: "🏕️ Pos B", value: "6", cls: "mem-green" }
             ],
-            p2Intro: "Stok air ada 16 liter. Setelah dipakai untuk Pos A (5) dan Pos B (6), berapa liter sisa air kita?",
-            p2Type: "digit-keypad",
-            p2InputLabel: "Ketik sisa air kita (16 - 5 - 6):",
-            p2Correct: 5, // 16 - (5 + 6) = 5
-            p2Hint: "Pos A (5) + Pos B (6) = 11. Sisa air = 16 - 11 = 5!",
-            p3EventTitle: "💧 Satu Botol Tumpah 3 Liter!",
-            p3EventDesc: "Ups! Sisa air 5 liter tadi tumpah 3 liter di pasir! Sekarang tinggal 2 liter, dan kita bagi sama rata untuk Sora dan Kira!",
-            p3Character: "sora",
-            p3PanicQuote: "Sora: \"Airnya tumpah 3 liter! Tinggal sedikit sekali, siapa yang boleh minum?\"",
-            p3EmpathyOptions: [
-                { text: "\"Kita bagi adil sama banyak untuk Sora dan Kira ya, masing-masing 1 liter!\"", good: true },
-                { text: "\"Biar aku saja yang minum semuanya!\"", good: false }
+            p2Cue: "Air ada 16. Dipakai Pos A (6) dan Pos B (6). Sisa berapa?",
+            p2Answer: 4,
+            p2Hint: "6 + 6 = 12. Lalu 16 - 12 = 4!",
+            p3WhoIcon: "👧🎀",
+            p3WhoName: "Adik Nazara Haus",
+            p3CrisisCue: "Ups! Sisa air 4 tumpah 2 di pasir. Tinggal 2 botol!",
+            p3PanicText: "Airnya tumpah! Siapa yang boleh minum sisanya?",
+            p3CalmOptions: [
+                { text: "💧 Kita bagi adil untuk Adik Nazara dan Kucing Kitty!", good: true },
+                { text: "🥤 Biar aku minum semuanya sendirian saja!", good: false }
             ],
-            p3RecalcPrompt: "Sisa air tinggal 2 liter, dibagi adil untuk 2 teman (Sora dan Kira). Masing-masing dapat berapa liter?",
-            p3Type: "digit-keypad",
-            p3InputLabel: "Ketik jatah air tiap teman:",
-            p3Correct: 1, // 2 dibagi 2 = 1
-            p3Hint: "2 liter dibagi 2 orang = 1 liter untuk Sora dan 1 liter untuk Kira!",
-            journalQuestion: "Mengapa berbagi adil dengan Sora dan Kira itu penting?",
-            journalChoices: [
-                "💧 Supaya semua teman senang dan tidak ada yang merasa sedih.",
-                "🤝 Berbagi membuat tim makin kompak."
+            p3RecalcCue: "Air tinggal 2 botol dibagi 2 teman. Dapat berapa?",
+            p3RecalcAnswer: 1,
+            p3RecalcHint: "2 dibagi 2 sama dengan 1 botol tiap teman!",
+            stickers: [
+                "💧 Berbagi air minum dengan adil",
+                "🤝 Membuat semua teman senang"
             ]
         },
         {
             id: 8,
             title: "Tebing Gema",
             icon: "🏔️",
-            shortDesc: "Kode Simbol Tebing",
-            memTime: 10,
-            memPrompt: "Ingat 3 kode simbol tebing: Bintang = 5, Bulan = 4, Awan = 7!",
-            memCards: [
-                { label: "⭐ Bintang", value: "5", color: "bg-amber-100 border-amber-300 text-amber-900" },
-                { label: "🌙 Bulan", value: "4", color: "bg-indigo-100 border-indigo-300 text-indigo-900" },
-                { label: "☁️ Awan", value: "7", color: "bg-sky-100 border-sky-300 text-sky-900" }
+            shortDesc: "Kode bintang",
+            cards: [
+                { label: "⭐ Bintang", value: "5", cls: "mem-amber" },
+                { label: "🌙 Bulan", value: "4", cls: "mem-purple" },
+                { label: "☁️ Awan", value: "7", cls: "mem-sky" }
             ],
-            p2Intro: "Berapa jumlah nilai Bintang (5) + Bulan (4) + Awan (7)?",
-            p2Type: "digit-keypad",
-            p2InputLabel: "Ketik jumlah 3 kode simbol:",
-            p2Correct: 16, // 5 + 4 + 7 = 16
+            p2Cue: "Jumlahkan Bintang (5) + Bulan (4) + Awan (7).",
+            p2Answer: 16,
             p2Hint: "5 + 4 = 9, lalu 9 + 7 = 16!",
-            p3EventTitle: "🔊 Gema Membalik Urutan Kode Terakhir!",
-            p3EventDesc: "Gema tebing memantul! Bintang sudah benar di depan, tapi 2 simbol setelahnya dibalik: Awan dulu, lalu Bulan!",
-            p3Character: "kira",
-            p3PanicQuote: "Kira: \"Aduh, urutannya terbalik! Aku mau hapus semua simbol dari awal!\"",
-            p3EmpathyOptions: [
-                { text: "\"Sabar Kira, Bintang sudah benar! Kita tinggal susun Awan lalu Bulan di belakangnya.\"", good: true },
-                { text: "\"Hapus saja semuanya dari awal!\"", good: false }
+            p3WhoIcon: "🐱🐾",
+            p3WhoName: "Kucing Kitty Bingung",
+            p3CrisisCue: "Gema tebing memantul! Angka 16 dikurangi 4.",
+            p3PanicText: "Meong! Suara tebingnya memantul dan bikin bingung!",
+            p3CalmOptions: [
+                { text: "🏔️ Dengar pelan-pelan ya Kucing Kitty, kita hitung bersama!", good: true },
+                { text: "📢 Ayo berteriak lebih keras ke arah tebing!", good: false }
             ],
-            p3RecalcPrompt: "Susun 3 simbol dengan urutan: ⭐ Bintang dulu, lalu ☁️ Awan, lalu 🌙 Bulan!",
-            p3Type: "order-only",
-            p3Items: [
-                { id: "BINTANG", label: "⭐ Bintang" },
-                { id: "BULAN", label: "🌙 Bulan" },
-                { id: "AWAN", label: "☁️ Awan" }
-            ],
-            p3CorrectOrder: ["BINTANG", "AWAN", "BULAN"],
-            p3Hint: "Klik ⭐ Bintang, lalu ☁️ Awan, lalu 🌙 Bulan!",
-            journalQuestion: "Apa yang kita lakukan saat urutan gambar terbalik?",
-            journalChoices: [
-                "🔍 Memperbaiki urutan yang terbalik dengan sabar tanpa marah.",
-                "🏔️ Mendengarkan petunjuk gema tebing dengan teliti."
+            p3RecalcCue: "Hitung pelan-pelan: 16 dikurangi 4 jadi berapa?",
+            p3RecalcAnswer: 12,
+            p3RecalcHint: "16 dikurang 4 sama dengan 12!",
+            stickers: [
+                "🏔️ Mendengarkan petunjuk dengan tenang",
+                "⭐ Menghitung kode bintang dengan cermat"
             ]
         },
         {
             id: 9,
-            title: "Malam Berbintang",
+            title: "Badai Malam",
             icon: "🌌",
-            shortDesc: "Baterai Alat Kemah",
-            memTime: 10,
-            memPrompt: "Ingat daya baterai (18) dan kebutuhan 3 alat: Senter = 4, Radio = 6, Peta = 5!",
-            memCards: [
-                { label: "🔋 Total Daya", value: "18", color: "bg-emerald-100 border-emerald-400 text-emerald-950" },
-                { label: "🔦 Senter", value: "4", color: "bg-amber-100 border-amber-300 text-amber-900" },
-                { label: "📻 Radio", value: "6", color: "bg-purple-100 border-purple-300 text-purple-900" },
-                { label: "🗺️ Peta", value: "5", color: "bg-sky-100 border-sky-300 text-sky-900" }
+            shortDesc: "Lampu senter tim",
+            cards: [
+                { label: "🔦 Senter", value: "5", cls: "mem-amber" },
+                { label: "📻 Radio", value: "6", cls: "mem-pink" },
+                { label: "🗺️ Peta", value: "4", cls: "mem-green" }
             ],
-            p2Intro: "Berapa jumlah daya yang dipakai jika Senter (4) + Radio (6) + Peta (5) dinyalakan bersama?",
-            p2Type: "digit-keypad",
-            p2InputLabel: "Ketik jumlah daya 3 alat:",
-            p2Correct: 15, // 4 + 6 + 5 = 15
-            p2Hint: "4 + 6 = 10, lalu 10 + 5 = 15!",
-            p3EventTitle: "⚡ Daya Baterai Berkurang 5!",
-            p3EventDesc: "Bip-bip! Daya baterai 15 tadi berkurang 5 sehingga tinggal 10! Kita harus memilih 2 alat terpenting yang jumlah dayanya pas 10!",
-            p3Character: "sora",
-            p3PanicQuote: "Sora: \"Malam sudah gelap dan daya baterai berkurang 5! Bagaimana kalau alat kita mati semua?\"",
-            p3EmpathyOptions: [
-                { text: "\"Tenang Sora, kita aman bersama. Sisa daya 10 cukup untuk menyalakan 2 alat paling penting!\"", good: true },
-                { text: "\"Jangan penakut begitu dong di malam hari!\"", good: false }
+            p2Cue: "Jumlahkan daya Senter (5) + Radio (6) + Peta (4).",
+            p2Answer: 15,
+            p2Hint: "5 + 6 = 11, lalu 11 + 4 = 15!",
+            p3WhoIcon: "👧🎀",
+            p3WhoName: "Adik Nazara Takut Gelap",
+            p3CrisisCue: "Bip! Baterai berkurang. Hanya Senter (5) dan Peta (4) menyala!",
+            p3PanicText: "Malam sudah gelap! Aku takut lampunya mati!",
+            p3CalmOptions: [
+                { text: "🔦 Jangan takut Adik Nazara, Senter kita tetap menyala terang!", good: true },
+                { text: "🙈 Jangan penakut begitu di malam hari!", good: false }
             ],
-            p3RecalcPrompt: "Dengan sisa daya 10, pilih 2 alat paling penting yang jumlah dayanya pas 10!",
-            p3Type: "multi-select",
-            p3Options: [
-                { id: "SENTER", label: "🔦 Senter" },
-                { id: "RADIO", label: "📻 Radio" },
-                { id: "PETA", label: "🗺️ Peta" }
-            ],
-            p3SelectCount: 2,
-            p3Correct: ["SENTER", "RADIO"], // 4 + 6 = 10
-            p3Hint: "Senter (4) + Radio (6) = 10!",
-            journalQuestion: "Bagaimana Kapten Nay menenangkan Sora di Malam Berbintang?",
-            journalChoices: [
-                "💖 Menenangkan Sora dengan lembut lalu memilih Senter dan Radio.",
-                "🔦 Tetap berani dan bijak mengatur sisa daya baterai."
+            p3RecalcCue: "Hitung jumlah daya Senter (5) dan Peta (4).",
+            p3RecalcAnswer: 9,
+            p3RecalcHint: "5 ditambah 4 sama dengan 9!",
+            stickers: [
+                "🔦 Berani saat malam gelap",
+                "💖 Menenangkan Adik Nazara dengan hangat"
             ]
         },
         {
             id: 10,
             title: "Puncak Mercusuar",
             icon: "🗼",
-            shortDesc: "3 Kunci Cahaya",
-            memTime: 10,
-            memPrompt: "Ingat 3 kunci cahaya di Puncak Mercusuar: Merah = 6, Kuning = 5, Hijau = 4!",
-            memCards: [
-                { label: "❤️ Merah", value: "6", color: "bg-rose-100 border-rose-300 text-rose-900" },
-                { label: "💛 Kuning", value: "5", color: "bg-amber-100 border-amber-300 text-amber-900" },
-                { label: "💚 Hijau", value: "4", color: "bg-emerald-100 border-emerald-300 text-emerald-900" }
+            shortDesc: "Nyalakan lampu pelangi",
+            cards: [
+                { label: "❤️ Merah", value: "6", cls: "mem-pink" },
+                { label: "💛 Kuning", value: "5", cls: "mem-amber" },
+                { label: "💚 Hijau", value: "4", cls: "mem-green" }
             ],
-            p2Intro: "Berapa jumlah seluruh kunci cahaya (Merah + Kuning + Hijau) untuk menyalakan mercusuar?",
-            p2Type: "digit-keypad",
-            p2InputLabel: "Ketik jumlah 3 kunci cahaya:",
-            p2Correct: 15, // 6 + 5 + 4 = 15
-            p2Hint: "Merah (6) + Kuning (5) + Hijau (4) = 15!",
-            p3EventTitle: "🚨 Tuas Macet & Angka Bergeser Jadi 11!",
-            p3EventDesc: "Dua hal terjadi bersamaan: tuas mercusuar macet dan butuh bantuan Sora serta Kira, lalu angka kunci bergeser meminta jumlah tepat 11!",
-            p3Character: "kira",
-            p3PanicQuote: "Kira: \"Tuasnya macet dan angkanya bergeser jadi 11! Kita hampir sampai puncak tapi gagal!\"",
-            p3EmpathyOptions: [
-                { text: "\"Kita belum gagal! Sora dan Kira ayo putar tuas bersama, aku hitung 2 kunci cahaya untuk angka 11!\"", good: true },
-                { text: "\"Kenapa tuasnya tidak bisa kamu putar sendiri, Kira?!\"", good: false }
+            p2Cue: "Jumlahkan lampu Merah (6) + Kuning (5) + Hijau (4).",
+            p2Answer: 15,
+            p2Hint: "6 + 5 = 11, lalu 11 + 4 = 15!",
+            p3WhoIcon: "🐱🐾",
+            p3WhoName: "Kucing Kitty Panik",
+            p3CrisisCue: "Tuas macet! Lampu Hijau (4) padam. Tinggal Merah dan Kuning!",
+            p3PanicText: "Meong! Tuasnya macet di puncak mercusuar!",
+            p3CalmOptions: [
+                { text: "👑 Ayo putar tuas bersama Adik Nazara dan Kucing Kitty!", good: true },
+                { text: "😤 Kenapa Kucing Kitty tidak bisa memutarnya sendiri?", good: false }
             ],
-            p3RecalcPrompt: "Pilih 2 kunci cahaya dari ingatanmu yang jika dijumlahkan hasilnya pas 11!",
-            p3Type: "multi-select",
-            p3Options: [
-                { id: "MERAH", label: "❤️ Merah" },
-                { id: "KUNING", label: "💛 Kuning" },
-                { id: "HIJAU", label: "💚 Hijau" }
-            ],
-            p3SelectCount: 2,
-            p3Correct: ["MERAH", "KUNING"], // 6 + 5 = 11
-            p3Hint: "Merah (6) + Kuning (5) = 11!",
-            journalQuestion: "Hore Kapten Nay! Apa hal terbaik yang kamu pelajari selama 10 pos petualangan ini?",
-            journalChoices: [
-                "👑 Aku bisa tetap sabar saat rencana berubah dan bekerjasama dengan teman.",
-                "⭐ Ingatanku makin kuat dan aku senang berhitung dengan tenang."
+            p3RecalcCue: "Hitung lampu Merah (6) dan Kuning (5) untuk menyalakan pelangi!",
+            p3RecalcAnswer: 11,
+            p3RecalcHint: "6 ditambah 5 sama dengan 11!",
+            stickers: [
+                "👑 Kompak sampai Puncak Mercusuar!",
+                "🌈 Sabar dan pintar di semua 10 pos!"
             ]
         }
     ];
 
     /* =========================================================================
-       4. SIMPAN PROGRES & STATUS PERMAINAN
+       4. PENYIMPANAN PROGRES & KONTROL PERMAINAN
     ========================================================================= */
-    const STORAGE_KEY = 'misi_kapten_nay_portrait_v2';
+    const STORAGE_KEY = 'misi_kapten_nay_kids6_v4';
     let gameState = {
         unlockedLevel: 1,
         completedLevels: [],
@@ -1495,113 +1535,121 @@
     let memTimerInterval = null;
     let breatheTimerInterval = null;
     let breatheLocked = false;
-    let selectedItems = [];
-    let orderedItems = [];
     let typedDigits = "";
 
     function loadState() {
         try {
             const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                gameState = { ...gameState, ...JSON.parse(saved) };
-            }
+            if (saved) gameState = { ...gameState, ...JSON.parse(saved) };
         } catch (e) {}
-        updateHeaderHUD();
+        updateHUD();
     }
 
     function saveState() {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
         } catch (e) {}
-        updateHeaderHUD();
+        updateHUD();
     }
 
-    function updateHeaderHUD() {
-        document.getElementById('star-score-display').textContent = gameState.starScore;
+    function updateHUD() {
         gameState.calmScore = Math.max(20, Math.min(100, gameState.calmScore));
+        document.getElementById('star-score-display').textContent = gameState.starScore;
         document.getElementById('calm-percent-display').textContent = gameState.calmScore + '%';
         document.getElementById('calm-bar-fill').style.width = gameState.calmScore + '%';
         document.getElementById('completed-count').textContent = gameState.completedLevels.length;
 
-        const certBtn = document.getElementById('btn-certificate-shortcut');
-        if (gameState.completedLevels.length >= 10) {
-            certBtn.classList.remove('hidden');
-        } else {
-            certBtn.classList.add('hidden');
-        }
+        const certBtn = document.getElementById('btn-cert-shortcut');
+        if (gameState.completedLevels.length >= 10) certBtn.classList.remove('hidden');
+        else certBtn.classList.add('hidden');
     }
 
-    /* =========================================================================
-       5. LAYAR PETA 10 POS PULAU
-    ========================================================================= */
-    function showMapScreen() {
-        clearTimers();
-        stopConfetti();
-        document.getElementById('screen-map').classList.remove('hidden');
-        document.getElementById('screen-game').classList.add('hidden');
-        document.getElementById('screen-certificate').classList.add('hidden');
-        document.getElementById('header-subtitle').textContent = "Petualangan 10 Pos Pulau";
-
-        document.getElementById('avatar-nay-intro').innerHTML = getCharacterSVG('nay', 'happy');
-        document.getElementById('avatar-sora-intro').innerHTML = getCharacterSVG('sora', 'happy');
-        document.getElementById('avatar-kira-intro').innerHTML = getCharacterSVG('kira', 'happy');
-
-        const grid = document.getElementById('island-nodes-grid');
-        grid.innerHTML = '';
-
-        LEVELS_DATA.forEach(lvl => {
-            const isCompleted = gameState.completedLevels.includes(lvl.id);
-            const isUnlocked = lvl.id <= gameState.unlockedLevel;
-
-            const card = document.createElement('button');
-            card.disabled = !isUnlocked;
-            card.className = `map-node rounded-2xl p-3 text-left border-3 flex flex-col justify-between min-h-[112px] shadow-md ${
-                isCompleted
-                    ? 'unlocked bg-emerald-50 border-emerald-400 text-emerald-950'
-                    : isUnlocked
-                    ? 'unlocked bg-amber-50 border-amber-400 text-amber-950 ring-2 ring-yellow-200'
-                    : 'bg-slate-200/85 border-slate-300 text-slate-500 cursor-not-allowed'
-            }`;
-
-            card.innerHTML = `
-                <div class="flex items-center justify-between w-full">
-                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg ${
-                        isCompleted ? 'bg-emerald-200 text-emerald-900' : isUnlocked ? 'bg-amber-200 text-amber-900' : 'bg-slate-300 text-slate-600'
-                    }">
-                        Pos ${lvl.id}
-                    </span>
-                    <span class="text-xl">${isCompleted ? '⭐' : isUnlocked ? lvl.icon : '🔒'}</span>
-                </div>
-                <div class="my-1">
-                    <div class="font-display font-bold text-sm sm:text-base leading-tight">${lvl.title}</div>
-                    <div class="text-[11px] font-bold opacity-80 mt-0.5">${lvl.shortDesc}</div>
-                </div>
-                <div class="text-[11px] font-extrabold">
-                    ${isCompleted ? '✅ Selesai' : isUnlocked ? '▶️ Ayo Main!' : 'Terkunci'}
-                </div>
-            `;
-
-            if (isUnlocked) {
-                card.onclick = () => {
-                    playTone('click');
-                    startLevel(lvl.id);
-                };
-            }
-            grid.appendChild(card);
-        });
-    }
-
-    function clearTimers() {
+    function clearAllTimers() {
         if (memTimerInterval) clearInterval(memTimerInterval);
         if (breatheTimerInterval) clearInterval(breatheTimerInterval);
         breatheLocked = false;
     }
 
+    function setCueBox(whoIcon, whoName, text) {
+        currentSpokenCue = text;
+        document.getElementById('speaker-avatar').textContent = whoIcon;
+        document.getElementById('speaker-name').textContent = whoName;
+        document.getElementById('story-dialogue').textContent = text;
+    }
+
+    function updateStepPills(phase) {
+        [1, 2, 3].forEach(p => {
+            const el = document.getElementById(`step-pill-${p}`);
+            if (!el) return;
+            if (p === phase) {
+                el.style.background = '#0284C7';
+                el.style.color = '#FFFFFF';
+            } else if (p < phase) {
+                el.style.background = '#D1FAE5';
+                el.style.color = '#065F46';
+            } else {
+                el.style.background = '#F1F5F9';
+                el.style.color = '#64748B';
+            }
+        });
+    }
+
     /* =========================================================================
-       6. MESIN PERMAINAN 3 TAHAP (INGAT -> HITUNG <= 20 -> RENCANA GAGAL EQ)
+       5. LAYAR PETA 10 POS
+    ========================================================================= */
+    function showMapScreen() {
+        clearAllTimers();
+        stopConfetti();
+        currentSpokenCue = "Halo Kapten Nay! Ayo berpetualang bersama Adik Nazara dan Kucing Kitty!";
+
+        document.getElementById('screen-map').classList.remove('hidden');
+        document.getElementById('screen-game').classList.add('hidden');
+        document.getElementById('screen-certificate').classList.add('hidden');
+        document.getElementById('header-subtitle').textContent = "10 Pos Pulau Ceria";
+
+        const grid = document.getElementById('island-nodes-grid');
+        grid.innerHTML = '';
+
+        LEVELS_DATA.forEach(lvl => {
+            const isDone = gameState.completedLevels.includes(lvl.id);
+            const isOpen = lvl.id <= gameState.unlockedLevel;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = !isOpen;
+            btn.className = `pos-node ${isDone ? 'pos-done' : isOpen ? 'pos-open' : 'pos-lock'}`;
+
+            btn.innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                    <span style="font-size: 14px; font-weight: 900; padding: 3px 8px; border-radius: 10px; background: rgba(255,255,255,0.85);">
+                        Pos ${lvl.id}
+                    </span>
+                    <span style="font-size: 26px;">${isDone ? '⭐' : isOpen ? lvl.icon : '🔒'}</span>
+                </div>
+                <div style="margin: 6px 0;">
+                    <div class="font-display" style="font-size: 19px; font-weight: 700; line-height: 1.15;">${lvl.title}</div>
+                    <div style="font-size: 14px; font-weight: 800; opacity: 0.85; margin-top: 2px;">${lvl.shortDesc}</div>
+                </div>
+                <div style="font-size: 15px; font-weight: 900;">
+                    ${isDone ? '✅ Selesai' : isOpen ? '▶️ Ayo Main!' : 'Terkunci'}
+                </div>
+            `;
+
+            if (isOpen) {
+                btn.onclick = () => {
+                    playTone('click');
+                    startLevel(lvl.id);
+                };
+            }
+            grid.appendChild(btn);
+        });
+    }
+
+    /* =========================================================================
+       6. FASE 1 (INGAT ANGKA), FASE 2 (HITUNG <= 20), FASE 3 (RENCANA GAGAL EQ)
     ========================================================================= */
     function startLevel(levelId) {
-        clearTimers();
+        clearAllTimers();
         stopConfetti();
         currentLevelObj = LEVELS_DATA.find(l => l.id === levelId);
         if (!currentLevelObj) return;
@@ -1610,68 +1658,54 @@
         document.getElementById('screen-certificate').classList.add('hidden');
         document.getElementById('screen-game').classList.remove('hidden');
 
-        document.getElementById('level-badge').textContent = `POS ${currentLevelObj.id} DARI 10`;
+        document.getElementById('level-badge').textContent = `POS ${currentLevelObj.id} / 10`;
         document.getElementById('level-title').textContent = `${currentLevelObj.icon} ${currentLevelObj.title}`;
         document.getElementById('header-subtitle').textContent = `Pos ${currentLevelObj.id}: ${currentLevelObj.title}`;
 
         startPhase1();
     }
 
-    function updateStepPills(phase) {
-        [1, 2, 3].forEach(p => {
-            const el = document.getElementById(`step-pill-${p}`);
-            if (p === phase) {
-                el.className = 'px-2 py-1 rounded-xl bg-sky-600 text-white shadow-sm';
-            } else if (p < phase) {
-                el.className = 'px-2 py-1 rounded-xl bg-emerald-100 text-emerald-800';
-            } else {
-                el.className = 'px-2 py-1 rounded-xl bg-slate-100 text-slate-500';
-            }
-        });
+    function restartCurrentLevel() {
+        playTone('click');
+        if (currentLevelObj) startLevel(currentLevelObj.id);
     }
 
-    /* ---------------- TAHAP 1: INGAT PETUNJUK (IQ MEMORI) ---------------- */
+    /* ---------------- FASE 1: INGAT ANGKA (10 DETIK) ---------------- */
     function startPhase1() {
         updateStepPills(1);
-        setTeamMoods('thinking', 'thinking', 'happy', 'Kapten Nay', currentLevelObj.memPrompt);
+        setCueBox('👧🧭', 'Kapten Nay', 'Ingat angka di kartu ini ya!');
 
-        let timeLeft = currentLevelObj.memTime;
+        let timeLeft = 10;
         const container = document.getElementById('phase-container');
 
-        const cardsHTML = currentLevelObj.memCards.map(c => `
-            <div class="rounded-2xl border-3 p-3 text-center shadow-sm ${c.color}">
-                <div class="text-xs sm:text-sm font-extrabold">${c.label}</div>
-                <div class="font-display font-extrabold text-2xl mt-0.5">${c.value}</div>
+        const cardsHTML = currentLevelObj.cards.map(c => `
+            <div class="mem-card ${c.cls}">
+                <div class="mem-label">${c.label}</div>
+                <div class="text-big-num">${c.value}</div>
             </div>
         `).join('');
 
         container.innerHTML = `
-            <div class="space-y-4">
-                <div class="flex items-center justify-between gap-2 bg-sky-50 border-2 border-sky-200 rounded-2xl px-3.5 py-2.5">
-                    <div class="font-extrabold text-sky-900 text-sm">
-                        🧠 Tahap 1: Ingat Petunjuk!
-                    </div>
-                    <div class="bg-amber-300 text-amber-950 font-display font-extrabold px-3 py-1 rounded-xl text-base shadow-sm">
-                        ⏱️ <span id="mem-timer-text">${timeLeft}</span> dtk
-                    </div>
+            <div>
+                <div style="display: flex; align-items: center; justify-content: space-between; background: #F0F9FF; border: 3px solid #BAE6FD; border-radius: 18px; padding: 10px 14px;">
+                    <span style="font-size: 18px; font-weight: 900; color: #0C4A6E;">🧠 Ingat Kartu</span>
+                    <span style="background: #FDE047; color: #422006; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; padding: 4px 12px; border-radius: 12px;">
+                        ⏱️ <span id="mem-sec">${timeLeft}</span> dtk
+                    </span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5">
-                    ${cardsHTML}
-                </div>
+                <div class="mem-grid">${cardsHTML}</div>
 
-                <div class="text-center pt-1">
-                    <button onclick="finishPhase1Early()" class="kid-btn btn-green w-full py-3.5 text-lg">
-                        ✅ Aku Sudah Ingat!
-                    </button>
-                </div>
+                <button type="button" onclick="finishPhase1Now()" class="kid-btn btn-green btn-lg">
+                    ✅ Aku Sudah Ingat!
+                </button>
             </div>
         `;
 
         memTimerInterval = setInterval(() => {
             timeLeft--;
-            const timerEl = document.getElementById('mem-timer-text');
-            if (timerEl) timerEl.textContent = timeLeft;
+            const el = document.getElementById('mem-sec');
+            if (el) el.textContent = timeLeft;
             if (timeLeft <= 0) {
                 clearInterval(memTimerInterval);
                 playTone('click');
@@ -1680,177 +1714,102 @@
         }, 1000);
     }
 
-    function finishPhase1Early() {
+    function finishPhase1Now() {
         clearInterval(memTimerInterval);
         playTone('click');
         startPhase2();
     }
 
-    /* ---------------- KEYPAD ANGKA BESAR (0 - 9, HAPUS, MAKSIMAL 20) ---------------- */
-    function renderDigitKeypad(prefix) {
-        const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    /* ---------------- KEYPAD ANGKA BESAR (0 - 9, HAPUS, CEK) ---------------- */
+    function renderBigKeypad(prefix, checkFnName) {
+        const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9];
         return `
-            <div class="max-w-xs mx-auto">
-                <div class="bg-sky-50 border-3 border-sky-300 rounded-2xl py-2 px-4 text-center mb-2.5">
-                    <span class="text-[11px] font-extrabold text-sky-700 block">Jawaban Kapten Nay (Maksimal 20):</span>
-                    <span id="digit-display-${prefix}" class="font-display font-extrabold text-3xl text-sky-950">?</span>
+            <div>
+                <div class="answer-screen">
+                    <div style="font-size: 14px; font-weight: 900; color: #0369A1;">Jawaban Kapten Nay:</div>
+                    <div id="digit-box-${prefix}" class="text-big-num" style="color: #0C4A6E; font-size: 38px;">?</div>
                 </div>
-                <div class="grid grid-cols-3 gap-2">
-                    ${digits.map(d => `
-                        <button type="button" onclick="pressDigitKey('${d}', '${prefix}')" class="digit-key">
-                            ${d}
-                        </button>
+                <div class="keypad-grid">
+                    ${nums.map(n => `
+                        <button type="button" onclick="pressKeypad('${n}', '${prefix}')" class="digit-btn">${n}</button>
                     `).join('')}
-                    <button type="button" onclick="clearDigitKey('${prefix}')" class="digit-key bg-rose-50 border-rose-200 text-rose-700 text-base">
-                        ⌫ Hapus
-                    </button>
-                    <button type="button" onclick="pressDigitKey('0', '${prefix}')" class="digit-key">
-                        0
-                    </button>
-                    <button type="button" onclick="clearDigitKey('${prefix}')" class="digit-key bg-amber-50 border-amber-200 text-amber-800 text-base">
-                        ↺ Ulang
-                    </button>
+                    <button type="button" onclick="clearKeypad('${prefix}')" class="digit-btn digit-clear">⌫ Hapus</button>
+                    <button type="button" onclick="pressKeypad('0', '${prefix}')" class="digit-btn">0</button>
+                    <button type="button" onclick="${checkFnName}()" class="digit-btn digit-check">✅ Cek</button>
                 </div>
             </div>
         `;
     }
 
-    function pressDigitKey(d, prefix) {
+    function pressKeypad(digit, prefix) {
         playTone('click');
-        const candidate = typedDigits === "" ? d : typedDigits + d;
-        const numVal = parseInt(candidate, 10);
-        if (numVal > 20) {
+        const nextStr = typedDigits === "" ? digit : typedDigits + digit;
+        const val = parseInt(nextStr, 10);
+        if (val > 20) {
             showToast("Semua hitungan maksimal 20 ya, Kapten Nay!");
             return;
         }
-        typedDigits = String(numVal);
-        const disp = document.getElementById(`digit-display-${prefix}`);
-        if (disp) disp.textContent = typedDigits;
+        typedDigits = String(val);
+        const box = document.getElementById(`digit-box-${prefix}`);
+        if (box) box.textContent = typedDigits;
     }
 
-    function clearDigitKey(prefix) {
+    function clearKeypad(prefix) {
         playTone('click');
         typedDigits = "";
-        const disp = document.getElementById(`digit-display-${prefix}`);
-        if (disp) disp.textContent = "?";
+        const box = document.getElementById(`digit-box-${prefix}`);
+        if (box) box.textContent = "?";
     }
 
-    /* ---------------- POP-UP INTIP SEBENTAR ---------------- */
-    function peekMemoryCards() {
+    /* ---------------- POP-UP INTIP LAGI ---------------- */
+    function openPeekCards() {
         playTone('click');
-        const peekBox = document.getElementById('peek-overlay-box');
-        if (peekBox) {
-            peekBox.classList.remove('hidden');
-            peekBox.classList.add('flex');
-        }
+        document.getElementById('peek-modal').classList.remove('hidden');
     }
-    function closePeekBox() {
+    function closePeekCards() {
         playTone('click');
-        const peekBox = document.getElementById('peek-overlay-box');
-        if (peekBox) {
-            peekBox.classList.add('hidden');
-            peekBox.classList.remove('flex');
-        }
+        document.getElementById('peek-modal').classList.add('hidden');
     }
 
-    /* ---------------- TAHAP 2: HITUNG & SUSUN (IQ <= 20) ---------------- */
+    /* ---------------- FASE 2: HITUNG CERDAS (<= 20) ---------------- */
     function startPhase2() {
         updateStepPills(2);
-        selectedItems = [];
-        orderedItems = [];
         typedDigits = "";
+        setCueBox('👧🎀', 'Adik Nazara & Kucing Kitty', currentLevelObj.p2Cue);
 
-        setTeamMoods('thinking', 'happy', 'thinking', 'Sora & Kira', 'Kartunya sudah ditutup! Ayo ingat petunjuknya dan hitung pelan-pelan ya!');
-
-        const container = document.getElementById('phase-container');
-        let interactiveHTML = '';
-
-        if (currentLevelObj.p2Type === 'multi-select') {
-            interactiveHTML = `
-                <div class="grid grid-cols-2 gap-2.5">
-                    ${currentLevelObj.p2Options.map(opt => `
-                        <button type="button" id="chip-p2-${opt.id}" onclick="toggleSelectItem('${opt.id}', ${currentLevelObj.p2SelectCount}, 'p2')"
-                            class="choice-card p-3.5 text-center font-display font-bold text-base sm:text-lg text-slate-800">
-                            ${opt.label}
-                        </button>
-                    `).join('')}
-                </div>
-                <p class="text-center text-xs font-extrabold text-slate-500 mt-1.5">
-                    Pilih <strong>${currentLevelObj.p2SelectCount}</strong> kartu ya!
-                </p>
-            `;
-        } else if (currentLevelObj.p2Type === 'digit-keypad') {
-            interactiveHTML = `
-                <div class="text-center space-y-2">
-                    <div class="font-extrabold text-slate-700 text-sm">${currentLevelObj.p2InputLabel}</div>
-                    ${renderDigitKeypad('p2')}
-                </div>
-            `;
-        } else if (currentLevelObj.p2Type === 'order-only') {
-            interactiveHTML = `
-                <div class="space-y-3">
-                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5">
-                        <div class="text-[11px] font-extrabold text-slate-500 mb-1">Urutan pilihanmu:</div>
-                        <div id="order-preview-p2" class="flex flex-wrap gap-1.5 min-h-[32px] items-center">
-                            <span class="text-xs text-slate-400 italic">Klik tombol sesuai urutan...</span>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        ${currentLevelObj.p2Items.map(it => `
-                            <button type="button" id="ord-p2-${it.id}" onclick="pickOrderItem('${it.id}', '${it.label}', 'p2')"
-                                class="choice-card p-3 font-display font-bold text-sm sm:text-base text-center">
-                                ${it.label}
-                            </button>
-                        `).join('')}
-                    </div>
-                    <div class="text-center">
-                        <button type="button" onclick="resetOrderItems('p2')" class="kid-btn btn-yellow px-3.5 py-1.5 text-xs">
-                            ↺ Ulang Urutan
-                        </button>
-                    </div>
-                </div>
-            `;
-        }
-
-        const peekCardsHTML = currentLevelObj.memCards.map(c => `
-            <div class="rounded-2xl border-2 p-2.5 text-center ${c.color}">
-                <div class="text-xs font-extrabold">${c.label}</div>
-                <div class="font-display font-extrabold text-xl">${c.value}</div>
+        const peekCardsHTML = currentLevelObj.cards.map(c => `
+            <div class="mem-card ${c.cls}">
+                <div class="mem-label">${c.label}</div>
+                <div class="text-big-num">${c.value}</div>
             </div>
         `).join('');
 
+        const container = document.getElementById('phase-container');
         container.innerHTML = `
-            <div class="space-y-4 relative">
-                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 text-center">
-                    <h3 class="text-base sm:text-lg font-extrabold text-amber-950">${currentLevelObj.p2Intro}</h3>
+            <div>
+                <div style="background: #FFFBEB; border: 3px solid #FCD34D; border-radius: 20px; padding: 12px; text-align: center; margin-bottom: 10px;">
+                    <p class="text-cue" style="color: #451A03;">${currentLevelObj.p2Cue}</p>
                 </div>
 
-                ${interactiveHTML}
+                ${renderBigKeypad('p2', 'checkPhase2')}
 
-                <div id="p2-hint-box" class="hidden bg-sky-50 border-2 border-sky-300 rounded-2xl p-2.5 text-center text-sm font-extrabold text-sky-900">
-                    💡 Petunjuk: ${currentLevelObj.p2Hint}
+                <div id="p2-hint-box" class="hidden" style="background: #E0F2FE; border: 3px solid #38BDF8; border-radius: 18px; padding: 10px; text-align: center; font-size: 19px; font-weight: 900; color: #0C4A6E; margin-top: 10px;">
+                    💡 ${currentLevelObj.p2Hint}
                 </div>
 
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button type="button" onclick="peekMemoryCards()" class="kid-btn btn-yellow py-2.5 text-xs sm:text-sm">
-                        👀 Intip Sebentar
-                    </button>
-                    <button type="button" onclick="toggleHint('p2-hint-box')" class="kid-btn btn-yellow py-2.5 text-xs sm:text-sm">
-                        💡 Petunjuk
-                    </button>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;">
+                    <button type="button" onclick="openPeekCards()" class="kid-btn btn-yellow btn-sm">👀 Intip Lagi</button>
+                    <button type="button" onclick="toggleHintBox('p2-hint-box')" class="kid-btn btn-yellow btn-sm">💡 Petunjuk</button>
+                    <button type="button" onclick="restartCurrentLevel()" class="kid-btn btn-orange btn-sm">🔄 Ulangi</button>
                 </div>
 
-                <button type="button" onclick="checkPhase2Answer()" class="kid-btn btn-blue w-full py-3.5 text-base sm:text-lg">
-                    🚀 Jawab!
-                </button>
-
-                <!-- Pop-up Intip Sebentar -->
-                <div id="peek-overlay-box" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-                    <div class="bg-white rounded-3xl border-4 border-amber-400 max-w-[400px] w-full p-4 text-center shadow-2xl space-y-3">
-                        <h4 class="text-lg font-extrabold text-amber-900">👀 Intip Catatan Sebentar</h4>
-                        <div class="grid grid-cols-2 gap-2">${peekCardsHTML}</div>
-                        <button type="button" onclick="closePeekBox()" class="kid-btn btn-green w-full py-2.5 text-base">
-                            ✅ Sudah Ingat, Tutup!
+                <!-- Modal Intip Lagi -->
+                <div id="peek-modal" class="modal-backdrop hidden">
+                    <div class="modal-box" style="border-color: #FBBF24; text-align: center;">
+                        <h3 style="font-size: 22px; color: #92400E; margin-bottom: 8px;">👀 Intip Kartu Lagi</h3>
+                        <div class="mem-grid">${peekCardsHTML}</div>
+                        <button type="button" onclick="closePeekCards()" class="kid-btn btn-green btn-lg">
+                            ✅ Sudah Ingat!
                         </button>
                     </div>
                 </div>
@@ -1858,331 +1817,163 @@
         `;
     }
 
-    function toggleSelectItem(id, maxCount, prefix) {
+    function toggleHintBox(id) {
         playTone('click');
-        const idx = selectedItems.indexOf(id);
-        const btn = document.getElementById(`chip-${prefix}-${id}`);
-        if (idx > -1) {
-            selectedItems.splice(idx, 1);
-            btn.classList.remove('selected');
-        } else {
-            if (selectedItems.length >= maxCount) {
-                showToast(`Pilih ${maxCount} kartu saja ya, Kapten Nay!`);
-                return;
-            }
-            selectedItems.push(id);
-            btn.classList.add('selected');
-        }
+        document.getElementById(id).classList.toggle('hidden');
     }
 
-    function pickOrderItem(id, label, prefix) {
-        if (orderedItems.find(x => x.id === id)) return;
-        playTone('click');
-        orderedItems.push({ id, label });
-        const btn = document.getElementById(`ord-${prefix}-${id}`);
-        if (btn) btn.classList.add('selected');
-        renderOrderPreview(prefix);
-    }
-
-    function resetOrderItems(prefix) {
-        playTone('click');
-        orderedItems.forEach(x => {
-            const btn = document.getElementById(`ord-${prefix}-${x.id}`);
-            if (btn) btn.classList.remove('selected');
-        });
-        orderedItems = [];
-        renderOrderPreview(prefix);
-    }
-
-    function renderOrderPreview(prefix) {
-        const box = document.getElementById(`order-preview-${prefix}`);
-        if (!box) return;
-        if (orderedItems.length === 0) {
-            box.innerHTML = `<span class="text-xs text-slate-400 italic">Klik tombol sesuai urutan...</span>`;
+    function checkPhase2() {
+        if (typedDigits === "") {
+            showToast("Ketuk angkanya dulu ya, Kapten Nay!");
             return;
         }
-        box.innerHTML = orderedItems.map((it, i) => `
-            <span class="bg-sky-600 text-white font-bold text-xs px-2.5 py-1 rounded-lg">
-                ${i + 1}. ${it.label}
-            </span>
-        `).join('');
-    }
-
-    function toggleHint(boxId) {
-        playTone('click');
-        document.getElementById(boxId).classList.toggle('hidden');
-    }
-
-    function arraysEqualUnordered(a, b) {
-        if (a.length !== b.length) return false;
-        const sa = [...a].sort();
-        const sb = [...b].sort();
-        return sa.every((v, i) => v === sb[i]);
-    }
-
-    function checkPhase2Answer() {
-        let isCorrect = false;
-        const t = currentLevelObj.p2Type;
-
-        if (t === 'multi-select') {
-            if (selectedItems.length !== currentLevelObj.p2SelectCount) {
-                showToast(`Pilih dulu ${currentLevelObj.p2SelectCount} kartu ya, Kapten Nay!`);
-                return;
-            }
-            isCorrect = arraysEqualUnordered(selectedItems, currentLevelObj.p2Correct);
-        } else if (t === 'digit-keypad') {
-            if (typedDigits === "") {
-                showToast("Ketik angkanya di papan tombol dulu ya!");
-                return;
-            }
-            isCorrect = (parseInt(typedDigits, 10) === currentLevelObj.p2Correct);
-        } else if (t === 'order-only') {
-            if (orderedItems.length !== currentLevelObj.p2CorrectOrder.length) {
-                showToast("Klik semua kartunya sesuai urutan dulu ya!");
-                return;
-            }
-            isCorrect = orderedItems.map(x => x.id).every((v, i) => v === currentLevelObj.p2CorrectOrder[i]);
-        }
-
-        if (isCorrect) {
+        if (parseInt(typedDigits, 10) === currentLevelObj.p2Answer) {
             playTone('success');
             gameState.starScore += 2;
             saveState();
             startPhase3();
         } else {
             playTone('alert');
-            showToast("Belum pas nih! Coba Intip Sebentar atau lihat Petunjuk ya.");
+            showToast("Belum pas! Coba ketuk Intip Lagi atau Petunjuk ya.");
             document.getElementById('p2-hint-box').classList.remove('hidden');
         }
     }
 
-    /* ---------------- TAHAP 3: RENCANA GAGAL! (EQ KESABARAN & EMPATI) ---------------- */
+    /* ---------------- FASE 3: RENCANA GAGAL & SABAR (EQ) ---------------- */
     function startPhase3() {
         updateStepPills(3);
         playTone('alert');
-
-        const isKira = currentLevelObj.p3Character === 'kira';
-        setTeamMoods(
-            'calm',
-            isKira ? 'happy' : 'worried',
-            isKira ? 'annoyed' : 'happy',
-            isKira ? 'Kira Terlihat Kesal' : 'Sora Terlihat Cemas',
-            currentLevelObj.p3PanicQuote
-        );
+        setCueBox(currentLevelObj.p3WhoIcon, currentLevelObj.p3WhoName, currentLevelObj.p3CrisisCue);
 
         breatheLocked = true;
-        let breatheSec = 3;
+        let sec = 3;
 
         const container = document.getElementById('phase-container');
         container.innerHTML = `
-            <div class="space-y-4">
-                <!-- Kotak Rencana Gagal -->
-                <div class="bg-rose-50 border-3 border-rose-300 rounded-2xl p-3.5 shake-anim">
-                    <div class="text-rose-700 font-extrabold text-xs uppercase mb-0.5">
-                        ⚠️ Rencana Gagal!
-                    </div>
-                    <h3 class="text-lg font-extrabold text-rose-950 mb-1">${currentLevelObj.p3EventTitle}</h3>
-                    <p class="text-slate-800 font-bold text-sm leading-relaxed">${currentLevelObj.p3EventDesc}</p>
-                </div>
-
-                <!-- Jeda Tarik Napas Tenang 3 Detik -->
-                <div id="breathe-protocol-box" onclick="handleImpulsiveClick()"
-                    class="bg-teal-50 border-3 border-teal-300 rounded-2xl p-4 text-center cursor-pointer transition-all">
-                    <div class="w-16 h-16 mx-auto rounded-full bg-teal-200 border-4 border-teal-500 flex items-center justify-center breathe-circle mb-2">
-                        <span class="font-display font-extrabold text-2xl text-teal-900" id="breathe-countdown">${breatheSec}</span>
-                    </div>
-                    <h4 class="font-display font-bold text-base sm:text-lg text-teal-950">
-                        🍃 Tarik Napas Tenang...
-                    </h4>
-                    <p class="text-xs sm:text-sm font-bold text-teal-800 mt-0.5">
-                        Tunggu <span id="breathe-sec-label">${breatheSec}</span> detik agar hati Kapten Nay tetap sabar!
+            <div>
+                <!-- Kotak Gangguan Lucu -->
+                <div class="shake-anim" style="background: #FFF1F2; border: 3px solid #FB7185; border-radius: 20px; padding: 12px; margin-bottom: 12px;">
+                    <div style="font-size: 14px; font-weight: 900; color: #BE123C; margin-bottom: 2px;">⚠️ Rencana Berubah!</div>
+                    <p class="text-cue" style="color: #881337;">${currentLevelObj.p3CrisisCue}</p>
+                    <p style="font-size: 18px; font-weight: 800; color: #9F1239; margin-top: 6px;">
+                        ${currentLevelObj.p3WhoIcon} "${currentLevelObj.p3PanicText}"
                     </p>
                 </div>
 
-                <!-- Langkah 1: Tenangkan Teman -->
-                <div id="empathy-step-box" class="hidden space-y-2.5">
-                    <div class="font-extrabold text-slate-800 text-sm sm:text-base text-center">
-                        💬 Pilih kalimat baik untuk menenangkan temanmu:
+                <!-- 1) Jeda Tarik Napas 3 Detik (Terkunci 3 detik) -->
+                <div id="breath-box" onclick="handleImpulsiveTap()" style="background: #F0FDFA; border: 3px solid #2DD4BF; border-radius: 22px; padding: 14px; text-align: center; cursor: pointer;">
+                    <div class="breathe-circle" style="width: 68px; height: 68px; margin: 0 auto 8px; border-radius: 50%; background: #99F6E4; border: 4px solid #0D9488; display: flex; align-items: center; justify-content: center;">
+                        <span id="breath-num" class="text-big-num" style="color: #115E59;">${sec}</span>
                     </div>
-                    <div class="space-y-2">
-                        ${currentLevelObj.p3EmpathyOptions.map((opt, idx) => `
-                            <button type="button" onclick="selectEmpathyResponse(${idx})"
-                                class="w-full text-left p-3.5 rounded-2xl border-3 border-purple-200 bg-purple-50 hover:bg-purple-100 font-extrabold text-slate-800 text-sm transition-all">
-                                ${opt.text}
-                            </button>
-                        `).join('')}
-                    </div>
+                    <h4 style="font-size: 22px; color: #115E59;">🍃 Tarik Napas Tenang...</h4>
+                    <p style="font-size: 18px; font-weight: 800; color: #0F766E; margin-top: 4px;">
+                        Tunggu <span id="breath-lbl">${sec}</span> detik ya!
+                    </p>
                 </div>
 
-                <!-- Langkah 2: Hitung Ulang Solusi Baru -->
-                <div id="recalc-step-box" class="hidden space-y-3 pt-2 border-t-2 border-dashed border-slate-200">
+                <!-- 2) Pilih Kalimat Lembut Menenangkan Teman -->
+                <div id="calm-choice-box" class="hidden" style="margin-top: 12px;">
+                    <p class="text-cue" style="text-align: center; margin-bottom: 10px;">
+                        💬 Pilih kalimat lembut untuk temanmu:
+                    </p>
+                    ${currentLevelObj.p3CalmOptions.map((opt, idx) => `
+                        <button type="button" onclick="pickCalmSentence(${idx})" class="choice-option">
+                            ${opt.text}
+                        </button>
+                    `).join('')}
                 </div>
+
+                <!-- 3) Hitungan Ulang Tenang (<= 20) -->
+                <div id="recalc-box" class="hidden" style="margin-top: 12px; padding-top: 12px; border-top: 3px dashed #CBD5E1;"></div>
             </div>
         `;
 
         breatheTimerInterval = setInterval(() => {
-            breatheSec--;
-            const cd = document.getElementById('breathe-countdown');
-            const lbl = document.getElementById('breathe-sec-label');
-            if (cd) cd.textContent = breatheSec;
-            if (lbl) lbl.textContent = breatheSec;
+            sec--;
+            const nEl = document.getElementById('breath-num');
+            const lEl = document.getElementById('breath-lbl');
+            if (nEl) nEl.textContent = sec;
+            if (lEl) lEl.textContent = sec;
 
-            if (breatheSec <= 0) {
+            if (sec <= 0) {
                 clearInterval(breatheTimerInterval);
                 breatheLocked = false;
                 playTone('calm');
-                const bBox = document.getElementById('breathe-protocol-box');
+                const bBox = document.getElementById('breath-box');
                 if (bBox) {
-                    bBox.classList.remove('cursor-pointer');
+                    bBox.style.cursor = 'default';
                     bBox.innerHTML = `
-                        <div class="text-emerald-800 font-extrabold text-sm sm:text-base">
-                            ✨ Hebat, Kapten Nay! Hati sudah tenang sekarang.
+                        <div style="font-size: 21px; font-weight: 900; color: #065F46;">
+                            ✨ Hebat! Hati sudah tenang sekarang.
                         </div>
                     `;
                 }
-                const empBox = document.getElementById('empathy-step-box');
-                if (empBox) empBox.classList.remove('hidden');
+                const cBox = document.getElementById('calm-choice-box');
+                if (cBox) cBox.classList.remove('hidden');
             }
         }, 1000);
     }
 
-    function handleImpulsiveClick() {
+    function handleImpulsiveTap() {
         if (!breatheLocked) return;
         playTone('alert');
         gameState.calmScore -= 5;
         saveState();
-        showToast("Sabar ya Kapten Nay, tarik napas tenang dulu sampai hitungannya selesai!");
+        showToast("Tarik napas pelan dulu sampai hitungannya selesai ya!");
     }
 
-    function selectEmpathyResponse(idx) {
-        const chosen = currentLevelObj.p3EmpathyOptions[idx];
+    function pickCalmSentence(idx) {
+        const chosen = currentLevelObj.p3CalmOptions[idx];
         if (chosen.good) {
             playTone('success');
             gameState.calmScore += 5;
             saveState();
 
-            setTeamMoods(
-                'happy',
-                'calm',
-                'calm',
-                'Sora & Kira Kembali Senang',
-                '"Terima kasih Kapten Nay! Kami sudah tenang. Ayo kita hitung solusi barunya!"'
-            );
+            setCueBox('👧🧭', 'Tim Kembali Senang', currentLevelObj.p3RecalcCue);
 
-            document.getElementById('empathy-step-box').innerHTML = `
-                <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 text-center font-extrabold text-emerald-900 text-xs sm:text-sm">
-                    💖 Baik Hati Sekali! ${chosen.text}
+            document.getElementById('calm-choice-box').innerHTML = `
+                <div style="background: #ECFDF5; border: 3px solid #34D399; border-radius: 18px; padding: 12px; text-align: center; font-size: 19px; font-weight: 900; color: #065F46;">
+                    💖 ${chosen.text}
                 </div>
             `;
-            renderRecalcSection();
+            openRecalcKeypad();
         } else {
             playTone('alert');
             gameState.calmScore -= 5;
             saveState();
-            showToast("Kalimat itu bisa bikin teman sedih. Pilih kalimat yang lebih ramah ya!");
+            showToast("Pilih kalimat yang lebih lembut untuk temanmu ya!");
         }
     }
 
-    function renderRecalcSection() {
-        selectedItems = [];
-        orderedItems = [];
+    function openRecalcKeypad() {
         typedDigits = "";
-        const box = document.getElementById('recalc-step-box');
+        const box = document.getElementById('recalc-box');
         box.classList.remove('hidden');
 
-        let inputArea = '';
-        if (currentLevelObj.p3Type === 'multi-select') {
-            inputArea = `
-                <div class="grid grid-cols-2 gap-2.5">
-                    ${currentLevelObj.p3Options.map(opt => `
-                        <button type="button" id="chip-p3-${opt.id}" onclick="toggleSelectItem('${opt.id}', ${currentLevelObj.p3SelectCount}, 'p3')"
-                            class="choice-card p-3.5 text-center font-display font-bold text-base text-slate-800">
-                            ${opt.label}
-                        </button>
-                    `).join('')}
-                </div>
-            `;
-        } else if (currentLevelObj.p3Type === 'digit-keypad') {
-            inputArea = `
-                <div class="text-center space-y-2">
-                    <div class="font-extrabold text-slate-700 text-sm">${currentLevelObj.p3InputLabel}</div>
-                    ${renderDigitKeypad('p3')}
-                </div>
-            `;
-        } else if (currentLevelObj.p3Type === 'order-only') {
-            inputArea = `
-                <div class="space-y-2.5">
-                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5">
-                        <div class="text-[11px] font-extrabold text-slate-500 mb-1">Urutan baru pilihanmu:</div>
-                        <div id="order-preview-p3" class="flex flex-wrap gap-1.5 min-h-[32px] items-center">
-                            <span class="text-xs text-slate-400 italic">Klik tombol sesuai urutan baru...</span>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        ${currentLevelObj.p3Items.map(it => `
-                            <button type="button" id="ord-p3-${it.id}" onclick="pickOrderItem('${it.id}', '${it.label}', 'p3')"
-                                class="choice-card p-3 font-display font-bold text-sm sm:text-base text-center">
-                                ${it.label}
-                            </button>
-                        `).join('')}
-                    </div>
-                    <div class="text-center">
-                        <button type="button" onclick="resetOrderItems('p3')" class="kid-btn btn-yellow px-3.5 py-1.5 text-xs">
-                            ↺ Ulang Urutan
-                        </button>
-                    </div>
-                </div>
-            `;
-        }
-
         box.innerHTML = `
-            <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3 text-center">
-                <div class="text-xs font-extrabold text-sky-700 mb-0.5">🔢 Hitung Ulang Solusi Baru</div>
-                <p class="font-extrabold text-slate-900 text-sm sm:text-base">${currentLevelObj.p3RecalcPrompt}</p>
+            <div style="background: #F0F9FF; border: 3px solid #38BDF8; border-radius: 20px; padding: 12px; text-align: center; margin-bottom: 10px;">
+                <p class="text-cue" style="color: #0C4A6E;">${currentLevelObj.p3RecalcCue}</p>
             </div>
 
-            ${inputArea}
+            ${renderBigKeypad('p3', 'checkPhase3')}
 
-            <div id="p3-hint-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-2.5 text-center text-sm font-extrabold text-amber-950">
-                💡 Petunjuk: ${currentLevelObj.p3Hint}
+            <div id="p3-hint-box" class="hidden" style="background: #FEF3C7; border: 3px solid #FBBF24; border-radius: 18px; padding: 10px; text-align: center; font-size: 19px; font-weight: 900; color: #78350F; margin-top: 10px;">
+                💡 ${currentLevelObj.p3RecalcHint}
             </div>
 
-            <div class="grid grid-cols-2 gap-2 pt-1">
-                <button type="button" onclick="toggleHint('p3-hint-box')" class="kid-btn btn-yellow py-2.5 text-xs sm:text-sm">
-                    💡 Petunjuk
-                </button>
-                <button type="button" onclick="checkPhase3Answer()" class="kid-btn btn-green py-2.5 text-xs sm:text-sm">
-                    🌟 Selesai Pos ${currentLevelObj.id}!
-                </button>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px;">
+                <button type="button" onclick="toggleHintBox('p3-hint-box')" class="kid-btn btn-yellow btn-md">💡 Petunjuk</button>
+                <button type="button" onclick="restartCurrentLevel()" class="kid-btn btn-orange btn-md">🔄 Ulangi</button>
             </div>
         `;
     }
 
-    function checkPhase3Answer() {
-        let isCorrect = false;
-        const t = currentLevelObj.p3Type;
-
-        if (t === 'multi-select') {
-            if (selectedItems.length !== currentLevelObj.p3SelectCount) {
-                showToast(`Pilih ${currentLevelObj.p3SelectCount} kartu ya, Kapten Nay!`);
-                return;
-            }
-            isCorrect = arraysEqualUnordered(selectedItems, currentLevelObj.p3Correct);
-        } else if (t === 'digit-keypad') {
-            if (typedDigits === "") {
-                showToast("Ketik angkanya di papan tombol dulu ya!");
-                return;
-            }
-            isCorrect = (parseInt(typedDigits, 10) === currentLevelObj.p3Correct);
-        } else if (t === 'order-only') {
-            if (orderedItems.length !== currentLevelObj.p3CorrectOrder.length) {
-                showToast("Lengkapi urutannya dulu ya, Kapten Nay!");
-                return;
-            }
-            isCorrect = orderedItems.map(x => x.id).every((v, i) => v === currentLevelObj.p3CorrectOrder[i]);
+    function checkPhase3() {
+        if (typedDigits === "") {
+            showToast("Ketuk angkanya dulu ya, Kapten Nay!");
+            return;
         }
-
-        if (isCorrect) {
+        if (parseInt(typedDigits, 10) === currentLevelObj.p3RecalcAnswer) {
             playTone('levelup');
             gameState.starScore += 3;
             gameState.calmScore += 5;
@@ -2193,42 +1984,32 @@
                 gameState.unlockedLevel = currentLevelObj.id + 1;
             }
             saveState();
-            showQuickReflection();
+            showStickerReflection();
         } else {
             playTone('alert');
-            showToast("Hampir benar! Coba cek hitungannya atau klik Petunjuk ya.");
+            showToast("Hampir pas! Coba ketuk Petunjuk ya.");
             document.getElementById('p3-hint-box').classList.remove('hidden');
         }
     }
 
-    /* ---------------- JURNAL REFLEKSI SINGKAT ANTAR-POS ---------------- */
-    function showQuickReflection() {
-        setTeamMoods(
-            'happy',
-            'happy',
-            'happy',
-            'Hore! Berhasil!',
-            `"Hebat sekali, Kapten Nay! Pos ${currentLevelObj.id} (${currentLevelObj.title}) berhasil kita selesaikan!"`
-        );
+    /* ---------------- REFLEKSI SINGKAT BERGAMBAR STIKER ---------------- */
+    function showStickerReflection() {
+        setCueBox('👧🧭', 'Hore! Berhasil!', `Pos ${currentLevelObj.id} selesai! Pilih stiker sikap baikmu.`);
 
         const container = document.getElementById('phase-container');
         container.innerHTML = `
-            <div class="space-y-4 text-center">
-                <div class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3.5 py-1 rounded-full">
-                    ⭐ POS ${currentLevelObj.id} SELESAI! (+5 Bintang Pintar)
-                </div>
-                <h3 class="text-xl sm:text-2xl font-extrabold text-sky-950">
-                    📖 Jurnal Refleksi Kapten Nay
+            <div style="text-align: center;">
+                <span style="display: inline-block; background: #D1FAE5; color: #065F46; font-size: 15px; font-weight: 900; padding: 6px 14px; border-radius: 999px; margin-bottom: 8px;">
+                    ⭐ POS ${currentLevelObj.id} SELESAI! (+5 Bintang)
+                </span>
+                <h3 class="title-pos" style="color: #0C4A6E; margin-bottom: 12px;">
+                    Pilih Stiker Sikap Baik:
                 </h3>
-                <p class="font-extrabold text-slate-700 text-sm sm:text-base">
-                    ${currentLevelObj.journalQuestion}
-                </p>
 
-                <div class="space-y-2.5 text-left">
-                    ${currentLevelObj.journalChoices.map((choice, idx) => `
-                        <button type="button" onclick="pickReflectionChoice(${idx})"
-                            class="w-full text-left p-3.5 rounded-2xl border-3 border-amber-300 bg-amber-50 hover:bg-amber-100 font-extrabold text-amber-950 text-sm transition shadow-sm">
-                            ${choice}
+                <div style="text-align: left;">
+                    ${currentLevelObj.stickers.map((st, idx) => `
+                        <button type="button" onclick="selectStickerAndContinue(${idx})" class="sticker-option">
+                            ${st}
                         </button>
                     `).join('')}
                 </div>
@@ -2236,9 +2017,9 @@
         `;
     }
 
-    function pickReflectionChoice(idx) {
+    function selectStickerAndContinue(idx) {
         playTone('click');
-        gameState.journals[currentLevelObj.id] = currentLevelObj.journalChoices[idx];
+        gameState.journals[currentLevelObj.id] = currentLevelObj.stickers[idx];
         saveState();
 
         if (currentLevelObj.id < 10) {
@@ -2249,35 +2030,29 @@
     }
 
     /* =========================================================================
-       7. SERTIFIKAT KELULUSAN KAPTEN NAY & KONFETI
+       7. SERTIFIKAT KELULUSAN & KONFETI
     ========================================================================= */
     function showCertificateScreen() {
-        clearTimers();
+        clearAllTimers();
         playTone('levelup');
         startConfetti();
 
         document.getElementById('screen-map').classList.add('hidden');
         document.getElementById('screen-game').classList.add('hidden');
         document.getElementById('screen-certificate').classList.remove('hidden');
-        document.getElementById('header-subtitle').textContent = "Sertifikat Kapten Nay Hebat";
+        document.getElementById('header-subtitle').textContent = "Sertifikat Kapten Nay";
 
-        document.getElementById('cert-avatar-nay').innerHTML = getCharacterSVG('nay', 'happy');
-        document.getElementById('cert-avatar-sora').innerHTML = getCharacterSVG('sora', 'happy');
-        document.getElementById('cert-avatar-kira').innerHTML = getCharacterSVG('kira', 'happy');
-
-        document.getElementById('cert-star-score').textContent = `${gameState.starScore} Bintang`;
+        document.getElementById('cert-star-score').textContent = `${gameState.starScore} ⭐`;
         document.getElementById('cert-calm-score').textContent = `${gameState.calmScore}%`;
 
-        const recapList = document.getElementById('journal-recap-list');
-        recapList.innerHTML = LEVELS_DATA.map(lvl => {
-            const note = gameState.journals[lvl.id];
+        const recap = document.getElementById('journal-recap-list');
+        recap.innerHTML = LEVELS_DATA.map(lvl => {
+            const st = gameState.journals[lvl.id];
             return `
-                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
-                    <div class="font-extrabold text-amber-900 text-xs">
-                        Pos ${lvl.id}: ${lvl.title}
-                    </div>
-                    <div class="text-slate-700 font-bold mt-0.5">
-                        ${note ? note : '<span class="italic text-slate-400">Belum selesai</span>'}
+                <div style="background: #FFFBEB; border: 2px solid #FDE68A; border-radius: 14px; padding: 8px 10px;">
+                    <div style="font-size: 14px; font-weight: 900; color: #92400E;">Pos ${lvl.id}: ${lvl.title}</div>
+                    <div style="font-size: 16px; font-weight: 800; color: #1E293B; margin-top: 2px;">
+                        ${st ? st : '⭐ Selesai dengan hebat'}
                     </div>
                 </div>
             `;
@@ -2287,7 +2062,7 @@
     const confettiCanvas = document.getElementById('confetti-canvas');
     const confettiCtx = confettiCanvas.getContext('2d');
     let confettiPieces = [];
-    let confettiAnimId = null;
+    let confettiAnim = null;
 
     function resizeConfetti() {
         confettiCanvas.width = window.innerWidth;
@@ -2307,7 +2082,7 @@
                 h: Math.random() * 7 + 4,
                 color: colors[Math.floor(Math.random() * colors.length)],
                 vy: Math.random() * 3.5 + 2,
-                vx: Math.random() * 2.5 - 1.25,
+                vx: Math.random() * 2.4 - 1.2,
                 rot: Math.random() * 360,
                 vrot: Math.random() * 6 - 3
             });
@@ -2332,13 +2107,13 @@
             confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
             confettiCtx.restore();
         });
-        confettiAnimId = requestAnimationFrame(animateConfetti);
+        confettiAnim = requestAnimationFrame(animateConfetti);
     }
 
     function stopConfetti() {
-        if (confettiAnimId) {
-            cancelAnimationFrame(confettiAnimId);
-            confettiAnimId = null;
+        if (confettiAnim) {
+            cancelAnimationFrame(confettiAnim);
+            confettiAnim = null;
         }
         confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
     }
@@ -2350,21 +2125,19 @@
         playTone('click');
         const grid = document.getElementById('parent-level-buttons');
         grid.innerHTML = LEVELS_DATA.map(lvl => `
-            <button onclick="jumpToLevelParent(${lvl.id})"
-                class="p-2 rounded-xl border-2 border-sky-300 bg-sky-50 hover:bg-sky-200 font-display font-bold text-xs text-sky-950">
+            <button type="button" onclick="parentJump(${lvl.id})"
+                style="padding: 10px 4px; border-radius: 14px; border: 2px solid #7DD3FC; background: #F0F9FF; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 15px; color: #0C4A6E; cursor: pointer;">
                 Pos ${lvl.id}
             </button>
         `).join('');
         document.getElementById('parent-modal').classList.remove('hidden');
-        document.getElementById('parent-modal').classList.add('flex');
     }
 
     function closeParentModal() {
         document.getElementById('parent-modal').classList.add('hidden');
-        document.getElementById('parent-modal').classList.remove('flex');
     }
 
-    function jumpToLevelParent(id) {
+    function parentJump(id) {
         if (gameState.unlockedLevel < id) {
             gameState.unlockedLevel = id;
             saveState();
@@ -2373,23 +2146,21 @@
         startLevel(id);
     }
 
-    function unlockAllLevelsForParent() {
+    function unlockAllLevelsParent() {
         gameState.unlockedLevel = 10;
         saveState();
         closeParentModal();
         showMapScreen();
-        showToast("Semua 10 Pos sudah dibuka di Peta Pulau!");
+        showToast("Semua 10 Pos sudah dibuka!");
     }
 
-    function confirmResetProgress() {
+    function openResetModal() {
         playTone('click');
         document.getElementById('reset-modal').classList.remove('hidden');
-        document.getElementById('reset-modal').classList.add('flex');
     }
 
     function closeResetModal() {
         document.getElementById('reset-modal').classList.add('hidden');
-        document.getElementById('reset-modal').classList.remove('flex');
     }
 
     function executeResetProgress() {
@@ -2404,12 +2175,11 @@
         saveState();
         closeResetModal();
         showMapScreen();
-        showToast("Permainan dimulai lagi dari Pos 1!");
+        showToast("Permainan dimulai dari Pos 1!");
     }
 
     window.onload = function() {
-        setupPWAManifestAndIcons();
-        updateMusicButtonUI();
+        initPWAManifest();
         loadState();
         showMapScreen();
     };
